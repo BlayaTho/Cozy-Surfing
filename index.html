@@ -13,7 +13,8 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#0b3a4a;color:var(--foam);font:16px/1.45 Barlow,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 /* Écran d'accueil de l'iPhone : iOS ouvre la page trop courte d'une barre d'état, sauf si sa racine mesure 100vh */
-@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}@supports(-webkit-touch-callout:none){html,body{overflow:visible}}}
+html.court{min-height:calc(100% + env(safe-area-inset-top,0px))}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .num,h1,h2,.btn,.trick{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
 #hud{position:fixed;inset:var(--st) var(--sr) var(--sb) var(--sl);pointer-events:none;opacity:0;transition:opacity .5s;text-shadow:0 1px 10px #02202c99}
@@ -175,7 +176,7 @@ body:not(.padseen) .gp{display:none}body.pad .keys.kb,body.pad .keys.tc,body.pad
 <p id="svn"></p><p>Tout est gardé tout seul dans ce navigateur. Pour continuer sur un autre appareil, emporte ta partie : planches, points, records et réglages.</p>
 <div class="svb"><button class="btn" id="svd">Enregistrer un fichier</button><button class="btn alt" id="svl">Charger un fichier</button></div><p id="svo" hidden>Ici, le navigateur ne permet pas d’enregistrer un fichier : copie le code et colle-le sur l’autre appareil.</p>
 <h3>Ou avec un code</h3><div class="svb"><button id="svy">Copier mon code</button></div><textarea id="svc" rows="3" placeholder="Colle ici le code de l’autre appareil" aria-label="Code de sauvegarde"></textarea><div class="svb"><button id="svr">Charger ce code</button></div>
-<p id="svm" role="status"></p><small>Charger ne fait perdre aucune planche : les deux collections sont réunies, avec le plus grand total de points et les meilleurs records. Les réglages deviennent ceux de la sauvegarde.</small><input type="file" id="svf" accept=".txt,text/plain" hidden></div></section>
+<p id="svm" role="status"></p><small>Charger ne fait perdre aucune planche : les deux collections sont réunies, avec le plus grand total de points et les meilleurs records. Les réglages deviennent ceux de la sauvegarde.</small><small id="ver"></small><input type="file" id="svf" accept=".txt,text/plain" hidden></div></section>
 <section class="scr" id="bench"><div id="bst"><b>Préparation</b><p>Garde le jeu à l’écran, sans rien toucher.</p><div class="bar"><i></i></div></div><div id="bres" hidden><h2>Résultat</h2><p>Copie ce texte et envoie-le à Claude.</p><textarea id="btx" rows="12" readonly aria-label="Résultat du test"></textarea><div class="row"><button class="btn" id="bcopy">Copier le résultat</button><button class="btn alt" id="bclose">Fermer</button></div></div></section>
 <section id="loot" aria-label="Coffres, planches, tenues et chapeaux"><div id="lcap" hidden><b id="ln"></b><span id="lr"></span><div id="lv"></div><button class="btn" id="leq">Équiper</button></div>
 <div id="lres" hidden aria-live="polite"><span id="lrr"></span><b id="lrn"></b><p id="lrd"></p><div class="row"><button class="btn" id="lre">Équiper</button><button class="btn alt" id="lra">Encore un</button><button class="btn alt" id="lrc">Voir ma collection</button></div></div>
@@ -2481,7 +2482,7 @@ function initSave(X){
   const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
   const tell=(t,bad)=>{E('svm').textContent=t;E('svm').classList.toggle('bad',!!bad)},now=()=>{E('svn').textContent=X.count()};
   st.shown=()=>box.classList.contains('on');
-  st.open=()=>{back=document.activeElement;tell('');E('svc').value='';E('svd').hidden=framed;E('svo').hidden=!framed;now();box.classList.add('on');box.scrollTop=0};
+  st.open=()=>{back=document.activeElement;tell('');E('ver').textContent=X.info();E('svc').value='';E('svd').hidden=framed;E('svo').hidden=!framed;now();box.classList.add('on');box.scrollTop=0};
   st.close=()=>{box.classList.remove('on');back?.focus?.({preventScroll:true});back=null};
   const text=()=>{const d=new Date();return'Surfing Cosy, sauvegarde du '+d.toLocaleDateString('fr-FR')+' : '+X.count()+'.\nPour la charger : accueil, Exporter ou charger ma partie, Charger un fichier. Ou colle tout ce texte dans la case du code.\n\n'+Loot.code()+'\n'};
   E('svd').onclick=async()=>{const t=text(),f=new File([t],NAME,{type:'text/plain'});
@@ -2501,6 +2502,7 @@ function initSave(X){
 </script>
 <script>// Plein écran : ordinateur, Android et iPad ont le vrai. L'iPhone le refuse aux jeux web : on y explique l'ajout à l'écran d'accueil, qui ouvre le jeu sans barre.
 // Le bouton (data-fs, accueil et pause) reste caché si le jeu est déjà sans barre, ou si la page qui l'entoure l'interdit.
+const VERSION=115;
 function initEcran(){
   const D=document,R=D.documentElement,box=D.getElementById('fsh'),B=[...D.querySelectorAll('[data-fs]')],go=R.requestFullscreen||R.webkitRequestFullscreen,out=D.exitFullscreen||D.webkitExitFullscreen,st={};
   const on=()=>!!(D.fullscreenElement||D.webkitFullscreenElement),app=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,can=!!go&&!!(D.fullscreenEnabled??D.webkitFullscreenEnabled);
@@ -2509,6 +2511,10 @@ function initEcran(){
   st.open=()=>{box.classList.add('on');box.scrollTop=0};st.close=()=>box.classList.remove('on');
   const flip=()=>{if(help)return st.open();try{const p=on()?out.call(D):go.call(R,{navigationUI:'hide'});p?.catch?.(()=>{})}catch(e){}};
   for(const b of B)b.onclick=flip;for(const e of['fullscreenchange','webkitfullscreenchange'])D.addEventListener(e,ui);
+  // écran d'accueil de l'iPhone : page plus courte que l'écran d'une barre d'état. La racine en 100vh (index.html) suffit en général, sinon on l'allonge encore.
+  const court=()=>{const d=screen.height-innerHeight;return navigator.standalone===true&&innerWidth===screen.width&&d>15&&d<90};
+  if(app)for(const t of[1200,2500])setTimeout(()=>{if(court()){R.classList.add('court');dispatchEvent(new Event('resize'))}},t);
+  st.info=()=>'Version '+VERSION+' ; page '+innerWidth+' × '+innerHeight+', écran '+screen.width+' × '+screen.height+(app?', icône':'')+(R.classList.contains('court')?', allongée':'');
   D.getElementById('fsx').onclick=st.close;D.getElementById('fse').onclick=()=>{st.close();D.querySelector('#menu [data-sav]').click()};
   addEventListener('keydown',e=>{if(!box.classList.contains('on'))return;e.stopImmediatePropagation();if(e.code==='Escape'){e.preventDefault();st.close()}},true);ui();return st}
 </script>
@@ -3655,7 +3661,7 @@ function applySave(){const r=recall;best=+r('lame.best')||0;bestK=+r('lame.best.
   const f=r('lame.clear');if(f&&f!==clearP){clearP=f;setStep(gov.L[gov.i],true);clearUI()}const t=r('lame.ctl');if(['arrows','sides','stick'].includes(t)){setCtl(t);optUI()}setLock(r('lame.autob')==='1',true);
   const g=+r('lame.fk')||0;if(g!==glN())setGl(g);LO.refresh();dirty=true;const w=r('lame.map');if(w&&MAPS[w]&&w!==mapN)setMap(w)}
 const ECR=initEcran();
-const SAV=initSave({apply:applySave,pad:()=>PD.on,can:()=>mode==='pause'||mode==='menu'||mode==='loot',count:()=>{const n=Loot.count();return n+' planche'+(n>1?'s':'')+' sur '+Loot.total()+', '+Loot.tcount()+' tenue'+(Loot.tcount()>1?'s':'')+' sur '+TENUES.length+', '+Loot.hcount()+' chapeau'+(Loot.hcount()>1?'x':'')+' sur '+CHAPEAUX.length*7+', '+Loot.tot.toLocaleString('fr-FR')+(Loot.tot>1?' points gagnés':' point gagné')}});
+const SAV=initSave({info:()=>ECR.info(),apply:applySave,pad:()=>PD.on,can:()=>mode==='pause'||mode==='menu'||mode==='loot',count:()=>{const n=Loot.count();return n+' planche'+(n>1?'s':'')+' sur '+Loot.total()+', '+Loot.tcount()+' tenue'+(Loot.tcount()>1?'s':'')+' sur '+TENUES.length+', '+Loot.hcount()+' chapeau'+(Loot.hcount()>1?'x':'')+' sur '+CHAPEAUX.length*7+', '+Loot.tot.toLocaleString('fr-FR')+(Loot.tot>1?' points gagnés':' point gagné')}});
 
 // --- boucle
 let last=performance.now();

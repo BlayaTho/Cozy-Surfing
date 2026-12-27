@@ -12,6 +12,8 @@
 :root{--st:max(env(safe-area-inset-top,0px),var(--xt,0px));--sb:max(env(safe-area-inset-bottom,0px),var(--xb,0px));--sl:max(env(safe-area-inset-left,0px),var(--xl,0px));--sr:max(env(safe-area-inset-right,0px),var(--xr,0px));color-scheme:dark;--foam:#fff8ea;--deep:#04222e;--sun:#ffd28a;--coral:#ff5a36}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#0b3a4a;color:var(--foam);font:16px/1.45 Barlow,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+/* Écran d'accueil de l'iPhone : iOS ouvre la page trop courte d'une barre d'état, sauf si sa racine mesure 100vh */
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .num,h1,h2,.btn,.trick{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
 #hud{position:fixed;inset:var(--st) var(--sr) var(--sb) var(--sl);pointer-events:none;opacity:0;transition:opacity .5s;text-shadow:0 1px 10px #02202c99}
@@ -2734,7 +2736,8 @@ let DW=2,DH=2;
 let dirty=true,rz=0;const resizeSoon=()=>{clearTimeout(rz);rz=setTimeout(resize,120);resize()};
 let clearP=recall('lame.clear')||'auto';
 function setStep([t,k],force){const q=TIERS[t];q.clear=clearP==='1'||clearP!=='0'&&(touch?t>1:t>0);scale=k;if(q!==QL||force||!sea.C.length){if(!q.ultra)uFree();QL=q;trailM.material=TRM[+!!q.lite];sea.build(q);for(const p of pool)p.l=0}resize()}
-addEventListener('resize',resizeSoon);addEventListener('orientationchange',()=>setTimeout(resize,350));const FR=new THREE.Frustum(),PV=new THREE.Matrix4();
+addEventListener('resize',resizeSoon);for(const t of[500,1000,2000,4000])setTimeout(resizeSoon,t); // écran d'accueil de l'iPhone : la page grandit peu après l'ouverture
+addEventListener('orientationchange',()=>setTimeout(resize,350));const FR=new THREE.Frustum(),PV=new THREE.Matrix4();
 // --- heure de la journée : ciel, soleil et lumière changent ensemble
 // Moments : hauteur de l'astre, teintes (soleil, ambiance, lumière dans la vague, halo), brume, lumières du surfeur
 const MO={

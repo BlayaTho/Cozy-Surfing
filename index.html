@@ -186,7 +186,7 @@ body:not(.padseen) .gp{display:none}body.pad .keys.kb,body.pad .keys.tc,body.pad
 <div id="lp"><header><h2>Coffres</h2><button class="btn alt" id="lx">Retour</button></header><p id="lpts"></p><div class="bar"><i id="lbar"></i></div><button class="btn" id="lgo">Ouvrir un coffre</button>
 <p id="lwarn" hidden>Ici, ce navigateur ne garde pas ta partie : tes planches, tenues et chapeaux disparaîtront en fermant la page. Copie ton code pour les retrouver. <button class="slink" data-sav>Copier mon code</button></p>
 <h3>Mes planches<span id="lcnt"></span></h3><div class="lg" id="lme"></div><h3>Mes tenues<span id="ltcn"></span></h3><div class="lg" id="ltm"></div><h3>Mes chapeaux<span id="lhcn"></span></h3><div class="lg" id="lhm"></div><h3>Tenues à trouver</h3><div class="lg" id="ltn"></div><h3>Chapeaux à trouver</h3><div class="lg" id="lhn"></div><h3>Planches à trouver</h3><div class="lg" id="lsp"></div><h3>Couleurs à trouver</h3><div class="lg" id="lcl"></div>
-<details><summary>Chances et règles</summary><div id="lodds"></div><p>Chaque point gagné en jouant compte. Les premiers coffres sont moins chers, puis ils coûtent tous 75 000 points. En couleur, en argent, en or ou en diamant, le coffre donne une planche ou un chapeau, une chance sur deux. Un objet en or ou en diamant est garanti au plus tard au 25e coffre sans en trouver. Tant qu’il reste quelque chose à trouver dans une rareté, tu n’as pas de doublon. Ensuite, un doublon te rend au moins la moitié du prix du coffre.</p></details>
+<details><summary>Chances et règles</summary><div id="lodds"></div><p>Chaque point gagné en jouant compte. Les premiers coffres sont moins chers, puis ils coûtent tous 80 000 points. En couleur, en argent, en or ou en diamant, le coffre donne une planche ou un chapeau, une chance sur deux. Un objet en or ou en diamant est garanti au plus tard au 25e coffre sans en trouver. Tant qu’il reste quelque chose à trouver dans une rareté, tu n’as pas de doublon. Ensuite, un doublon te rend des points. Tu peux garder 20 coffres non ouverts : au-delà, ouvre-en un pour gagner à nouveau des points.</p></details>
 </div></section>
 <section class="scr" id="end"><h2 id="endt">Session terminée</h2><div class="stats" id="stats"></div><div class="row"><button class="btn" id="again">Repartir au large</button><button class="btn alt" id="em">Accueil</button></div></section>
 <div id="load"><h1>Surfing Cosy</h1><p id="lt" style="margin-top:12px">La houle arrive…</p><div id="bar"><i></i></div></div>
@@ -1643,7 +1643,7 @@ const HCUT={value:new THREE.Vector3(9,0,0)},HCUTD={value:new THREE.Vector3(9,0,0
 </script>
 <script>// Coffres de pirate : points gagnés en jouant, tirage, collection, sauvegarde, et la scène d'ouverture en 3D.
 // Sauvegarde : ne jamais renommer la clé « lame.loot » ni les identifiants de SKINS, sinon les planches gagnées sont perdues.
-const LK='lame.loot',COSTS=[15000,35000,55000,75000],ODDS=[['Couleur',28],['Classique',23],['Argent',15],['Or',8],['Diamant',3],['Tenue',23]],DUP=[37500,40000,45000,55000,75000,37500],PITY=25,
+const LK='lame.loot',COSTS=[15000,35000,57500,80000],ODDS=[['Couleur',28],['Classique',23],['Argent',15],['Or',8],['Diamant',3],['Tenue',23]],DUP=[8000,13000,21000,35000,80000,13000],PITY=25,MAXC=20,
  RCOL=['#7fd8cf','#7fb4ff','#dfe8f0','#ffc93c','#9df0ff','#ff8a5c'],rk=(s,l)=>s.k==='t'?5:s.k==='c'||s.k==='h'&&!hMet(l)?0:l+1;
 // les tenues (TENUES) sont rangées dans own comme les planches, sous « t-… » ; LV1 : une seule finition
 const LV1=s=>s.k!=='s';// les chapeaux aussi, sous « h-… », avec sept variantes (HV)
@@ -1655,11 +1655,13 @@ const Loot={bal:0,tot:0,n:0,dry:0,own:{},eq:'',ten:'t-maillot',hat:'',
  load(){for(const k of[LK,LK+'.b'])try{const o=JSON.parse(recall(k)||'null');if(o&&o.own){this.parse(o);this.last=k===LK?recall(k):'';return}}catch(e){}},
  // si un autre onglet a sauvegardé entre-temps, on additionne les deux parties au lieu de l'écraser
  sync(){const r=recall(LK);if(!r||r===this.last)return;try{const o=JSON.parse(r),b=this.last?JSON.parse(this.last):{};if(!o?.own)return;for(const k of['bal','tot','n'])this[k]=Math.max(0,this[k]+N(o[k])-N(b[k]));for(const k in o.own)if(/^[\w-]+:\d$/.test(k))this.own[k]=Math.max(this.own[k]||0,N(o.own[k]));for(const k of['eq','hat'])if(!this[k]&&typeof o[k]==='string'&&this.own[o[k]])this[k]=o[k]}catch(e){}},
- save(){this.sync();const s=JSON.stringify({v:1,bal:this.bal,tot:this.tot,n:this.n,dry:this.dry,own:this.own,eq:this.eq,ten:this.ten,hat:this.hat});save(LK,s);save(LK+'.b',s);this.last=s;this.t=0},
+ save(){this.sync();this.cap();const s=JSON.stringify({v:1,bal:this.bal,tot:this.tot,n:this.n,dry:this.dry,own:this.own,eq:this.eq,ten:this.ten,hat:this.hat});save(LK,s);save(LK+'.b',s);this.last=s;this.t=0},
  cost(i=this.n){return COSTS[Math.min(i,COSTS.length-1)]},
+ // réserve : MAXC coffres non ouverts au plus, le surplus de points n'est pas gardé
+ cap(){let m=0;for(let i=0;i<MAXC;i++)m+=this.cost(this.n+i);if(this.bal>m)this.bal=m;return this.bal>=m},
  ready(){let b=this.bal,i=this.n,k=0;while(b>=this.cost(i)&&k<99){b-=this.cost(i++);k++}return k},
  // renvoie vrai si ces points donnent droit à un coffre de plus
- earn(p){if(!(p>0))return false;const a=this.ready();this.acc=(this.acc||0)+p;const w=Math.floor(this.acc);this.acc-=w;this.bal+=w;this.tot+=w;return this.ready()>a},
+ earn(p){if(!(p>0))return false;const a=this.ready();this.acc=(this.acc||0)+p;const w=Math.floor(this.acc);this.acc-=w;this.bal+=w;this.tot+=w;this.cap();return this.ready()>a},
  has(s,l){return s.id==='t-maillot'||!!this.own[s.id+':'+l]},best(s){if(s.k==='h'){for(const l of[3,2,1,0,4,5,6])if(this.has(s,l))return l;return-1}for(let l=LV1(s)?0:3;l>=0;l--)if(this.has(s,l))return l;return-1},
  // tirage : d'abord la rareté, puis l'objet : planche ou chapeau à pile ou face, ou tenue. Pas de doublon tant qu'il reste quelque chose à trouver dans cette rareté.
  draw(rnd=Math.random){if(this.bal<this.cost())return null;this.bal-=this.cost();this.n++;let r;if(this.dry>=PITY-1)r=rnd()<.25?4:3;else{let x=rnd()*100;r=0;while(r<5&&(x-=ODDS[r][1])>=0)r++}this.dry=r===3||r===4?0:this.dry+1;
@@ -1673,7 +1675,7 @@ const Loot={bal:0,tot:0,n:0,dry:0,own:{},eq:'',ten:'t-maillot',hat:'',
   let L=null;try{L=JSON.parse(o[LK])}catch(e){}const A={bal:this.bal,tot:this.tot,n:this.n,own:{...this.own},eq:this.eq,ten:this.ten,hat:this.hat,dry:this.dry};if(L){this.parse(L);for(const k in A.own)this.own[k]=Math.max(this.own[k]||0,A.own[k]);if(A.tot>this.tot){this.bal=A.bal;this.tot=A.tot;this.n=A.n;this.dry=A.dry}if(!this.eq)this.eq=A.eq;if(this.ten==='t-maillot')this.ten=A.ten;if(!this.hat)this.hat=A.hat}
   for(const k in o)if(/^lame\.[\w.]{1,16}$/.test(k)&&!k.startsWith(LK)&&!LOCAL.test(k)&&typeof o[k]==='string'){if(k==='lame.tune')try{const a=JSON.parse(recall(k)||'{}'),b=JSON.parse(o[k]);b.mine={...(b.g3?a.mine:{}),...b.mine};o[k]=JSON.stringify(b)}catch(e){continue} // les réglages nommés des deux appareils sont gardés
     const a=+recall(k),b=+o[k];if(/best|vmax|amax/.test(k)&&a>b)continue;save(k,o[k])}this.save();return true}};
-Loot.load();
+Loot.load();Loot.cap();
 
 // Le coffre : bois sombre, ferrures dorées, couvercle bombé articulé à l'arrière
 function chestGeo(){const W=hx('6e4322'),W2=hx('57331a'),K=hx('2c1a0d'),G=hx('d9a233'),G2=hx('8a5f18'),b=new Form(),l=new Form(),w=.66,d=.42,h=.60;
@@ -1740,7 +1742,7 @@ if(vMt<1.5){float g=n2(vec2(vR.x*4.+vR.z*4.,(vR.y+vR.z*.3)*62.));diffuseColor.rg
    R.setClearColor(cc,ca);[L.ch.visible,L.pt.visible,L.bg.visible]=v;L.piv.position.copy(v[3]);L.piv.rotation.copy(v[4]);L.piv.scale.setScalar(v[5]);L.piv.visible=v[6];L.board.geometry=v[7];L.board.material=v[8];L.board.visible=v[9];L.dol.visible=v[10];L.dm.material=v[11];L.di.material=v[12];L.hq.visible=v[13];L.hm.geometry=L.hi.geometry=v[14];L.hm.material=v[15];L.hq.scale.setScalar(v[16]);L.hq.position.copy(v[17]);L.hq.rotation.x=v[18];L.dh.visible=L.dk.visible=hv;HCUTD.value.x=cu;L.board.position.set(0,0,0);RIM.value=rim}}
  // ---- interface
  const E=id=>$(id),stage=()=>{const w=innerWidth,h=innerHeight,p=w<h||w<720;return p?{w,h,p,cx:0,cy:st.o?0:.52}:{w,h,p,cx:st.o?0:-Math.min(460,w*.5)/w,cy:0}};
- function ui(){const n=C.ready(),c=C.cost(),b=Math.min(C.bal,c);E('lbar').style.width=(n?100:b/c*100)+'%';E('lpts').textContent=n?(n>1?n+' coffres prêts':'Un coffre est prêt'):`${fr(C.bal)} sur ${fr(c)} points`;const g=E('lgo');g.disabled=!n;g.textContent=n?'Ouvrir un coffre':`Encore ${fr(c-C.bal)} points`;E('lcnt').textContent=`${C.count()} sur ${C.total()}`;E('ltcn').textContent=`${C.tcount()} sur ${TENUES.length}`;E('lhcn').textContent=`${C.hcount()} sur ${CHAPEAUX.length*7}`;hudUI()}
+ function ui(){const n=C.ready(),c=C.cost(),b=Math.min(C.bal,c);E('lbar').style.width=(n?100:b/c*100)+'%';E('lpts').textContent=n?(n>=MAXC?n+' coffres prêts, réserve pleine':n>1?n+' coffres prêts':'Un coffre est prêt'):`${fr(C.bal)} sur ${fr(c)} points`;const g=E('lgo');g.disabled=!n;g.textContent=n?'Ouvrir un coffre':`Encore ${fr(c-C.bal)} points`;E('lcnt').textContent=`${C.count()} sur ${C.total()}`;E('ltcn').textContent=`${C.tcount()} sur ${TENUES.length}`;E('lhcn').textContent=`${C.hcount()} sur ${CHAPEAUX.length*7}`;hudUI()}
  let nr=0,nt=0;const tell=()=>{const b=E('cbtn').classList;b.add('lab');clearTimeout(nt);nt=setTimeout(()=>b.remove('lab'),12000)};
  function hudUI(){const n=C.ready();E('cbtn').hidden=!n;if(n>nr)tell();nr=n;E('cbtn').dataset.n=n>1?n:'';for(const i of document.querySelectorAll('[data-ln]')){i.textContent=n||'';i.hidden=!n}E('pts').style.setProperty('--l',Math.min(1,C.bal/C.cost()))}
  const tile=(s,l)=>{const own=!s||l>=0,b=document.createElement('button'),im=new Image(52,108);im.alt='';b.className='lt'+(own?'':' no')+(s&&/^h/.test(s.k)?' ha':'');b.append(im);const t=document.createElement('span');t.textContent=!s?'Rétro':own?s.n:'À trouver';b.append(t);b.setAttribute('aria-label',!s?'Rétro, planche d’origine':own?s.n:s.k==='t'?'Tenue à trouver':s.k==='h'?'Chapeau à trouver':'Planche à trouver');if(s&&s.k==='h'){const d=document.createElement('i');d.className='h7';for(const q of HV){const e=document.createElement('u');if(C.has(s,q))e.style.background=hMet(q)?RCOL[q+1]:s.c[hCol(q)][s.h===4?2:1];d.append(e)}b.append(d)}if(s&&s.k==='s'){const d=document.createElement('i');for(let q=0;q<4;q++){const e=document.createElement('u');if(C.has(s,q))e.style.background=RCOL[q+1];d.append(e)}b.append(d)}
@@ -2733,7 +2735,7 @@ function initSave(X){
 </script>
 <script>// Plein écran : ordinateur, Android et iPad ont le vrai. L'iPhone le refuse aux jeux web : on y explique l'ajout à l'écran d'accueil, qui ouvre le jeu sans barre.
 // Le bouton (data-fs, accueil et pause) reste caché si le jeu est déjà sans barre, ou si la page qui l'entoure l'interdit.
-const VERSION=123;
+const VERSION=124;
 function initEcran(){
   const D=document,R=D.documentElement,box=D.getElementById('fsh'),B=[...D.querySelectorAll('[data-fs]')],go=R.requestFullscreen||R.webkitRequestFullscreen,out=D.exitFullscreen||D.webkitExitFullscreen,st={};
   const on=()=>!!(D.fullscreenElement||D.webkitFullscreenElement),app=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,can=!!go&&!!(D.fullscreenEnabled??D.webkitFullscreenEnabled);
@@ -3879,7 +3881,7 @@ function ui(dt){if(free)return uiF(dt);const g=G;fairUI();if(!fair)g.mod=1;if(bo
 const scr=n=>{if(n==='pause')qInfo();for(const i of['menu','pause','end','bench'])$(i).classList.toggle('on',i===n);document.body.classList.toggle('play',n===null||n==='pause')};
 function begin(k){if(typeof k==='string'){free=k==='free';kite=k==='kite'}mode='play';audio();for(const k in K)K[k]=0;reset();scr(null);document.activeElement?.blur();if(PD.on)setTimeout(()=>{if(actx&&actx.state!=='running'&&mode==='play')say('Clique une fois','le navigateur attend ça pour activer le son')},1500)}
 function togglePause(){if(mode==='map')return closeMap();if(mode==='play'){mode='pause';scr('pause');$('pb').scrollTop=0;vol();if(!touch)$('res').focus({preventScroll:true});warmRun()}else if(mode==='pause'){mode='play';scr(null);last=performance.now();vol();document.activeElement?.blur()}}
-function gotChest(){say('Coffre gagné',tch()?'Touche le coffre en haut de l’écran':'B pour l’ouvrir');chime(2);vib([20,40,30])}
+function gotChest(){const n=Loot.ready();say('Coffre gagné',n>=MAXC?n+' en réserve, c’est le maximum. Ouvre-en un':tch()?'Touche le coffre en haut de l’écran':'B pour l’ouvrir');chime(2);vib([20,40,30])}
 function finish(){const g=G;mode='end';if(!auto&&!g.mod)LO.earn(Math.round(g.score),9);hint('');$('trick').classList.remove('on');const s=Math.round(g.score),rec=s>(kite?bestK:best);if(rec){if(kite)bestK=s;else best=s;save(kite?'lame.best.kite':'lame.best',s);showBest()}$('endt').textContent=rec?'Nouveau record':'Session terminée';
   $('stats').innerHTML=(kite?[[s.toLocaleString('fr-FR'),'points'],[g.bestAir.toFixed(1).replace('.',',')+' m','saut le plus haut'],[g.bestT.toFixed(1).replace('.',',')+' s','vol le plus long'],[g.tricks,'sauts posés'],[g.loops,'kite loops']]:[[s.toLocaleString('fr-FR'),'points'],[Math.round(g.dist).toLocaleString('fr-FR')+' m','parcourus'],[g.tricks,'envols posés'],[g.bestAir.toFixed(1).replace('.',',')+' m','au-dessus de la crête'],[g.tubeAll.toFixed(1).replace('.',',')+' s','dans le tube']]).map(a=>`<div><b>${a[0]}</b>${a[1]}</div>`).join('');scr('end');$('again').focus({preventScroll:true})}
 $('gof').onclick=()=>begin('free');$('go').onclick=()=>begin('surf');$('gok').onclick=()=>begin('kite');$('mini').onclick=()=>free&&mode==='play'&&openMap();$('mbtn').onclick=()=>{scr(null);openMap()};$('mclose').onclick=closeMap;$('again').onclick=$('quit').onclick=()=>begin();

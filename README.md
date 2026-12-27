@@ -1,2 +1,2 @@
 # Cozy-Surfing
-Small cosy surfing game made, lot of fun to fine tune with AI
+Small cozy surfing game to experiment with AI as a gamedev. My goal is to create the most cool and satisfying surfing game and let my friends enjoy itSmall cosy surfing game made, lot of fun to fine tune with AI.

@@ -1026,7 +1026,7 @@ class Surfer{
     const up=v(.30+P.fwd*.9+P.lean*.55-(T.back||0)*1.6,1,nz*(.10+P.twist*.10+P.lz)).normalize();
     const cf=v(Math.cos(P.twist),0,nz*Math.sin(P.twist));
     // couché : bassin sur la planche, buste vers le nez, ventre en bas
-    if(L>.002){pel.lerp(v(P.lean*.05,.175,-.10),L);up.lerp(v(P.lean*.10,.20+wob,1),L).normalize();F.lerp(v(0,-1,.2),L).normalize();cf.lerp(v(P.rl,-1,.20),L).normalize()}
+    if(L>.002){pel.lerp(v(P.lean*.05,.175,.035),L);up.lerp(v(P.lean*.10,.20+wob,1),L).normalize();F.lerp(v(0,-1,.2),L).normalize();cf.lerp(v(P.rl,-1,.20),L).normalize()}
     if(wp>.002){pel.lerp(v(0,.215,-.20),wp);up.lerp(v(0,.95,.62),wp).normalize();cf.lerp(v(0,-.35,1),wp).normalize()}if(ws>.002){pel.lerp(v(-.06,.44,-.14),ws);up.lerp(v(.22,.72,.62),ws).normalize();cf.lerp(v(.55,-.45,.75),ws).normalize()}sm('p',pel);sm('u',up).normalize();sm('c',cf).normalize();sm('F',F).normalize();
     const cfo=cf.clone().addScaledVector(up,-cf.dot(up)).normalize();
     const pt=pel.clone().addScaledVector(up.clone().lerp(v(0,1,0),.4*(1-L)).normalize(),R.pel.len);
@@ -1040,9 +1040,14 @@ class Surfer{
     const pI=new THREE.Matrix4().extractRotation(this.basis(R.pel.a,R.pel.t,v(0,0,1))).invert(),cI=new THREE.Matrix4().extractRotation(this.basis(R.chest.a,R.chest.t,v(0,0,1))).invert();
     const at=(o,B,I,ra,p)=>o.clone().add(p.clone().sub(ra).applyMatrix4(I).applyMatrix4(new THREE.Matrix4().extractRotation(B)));
     // pied droit devant (goofy, face à la vague) : D = avant, G = arrière
-    for(const[s,fz,kz]of[['R',.35,.30],['L',-.38,.46]]){const hip=at(pel,pb,pI,R.pel.a,R['th'+s].a),an=v(-.06,R['sh_'+s].t.y+.028+P.fl*.26,fz),kk=s==='R'?P.kr:P.kl,ks=Math.sign(fz);if(kk>.002)an.lerp(v(-.30,.70+.03*Math.sin(time*5),ks*.88),kk);if(L>.002)an.lerp(v(s==='R'?-.10:.10,.135+.035*P.pad*Math.sin((T.kick||0)*2+(s==='R'?0:3.1)),-.96),L);if(ft>.002)an.y+=ft*(s==='R'?.13:.07);sm('a'+s,an);const kp=v(1-L,.15*(1-L)-L,kz*(1-L));
-      const[kn,a2]=this.ik(hip,an,R['th'+s].len,R['sh_'+s].len,kp);this.set('th'+s,hip,kn,kp);this.set('sh_'+s,kn,a2,kp);
-      const to=a2.clone().add(v(.165,-.065,s==='R'?.095:.02).lerp(v(0,-.03,-.18),L));this.set('ft'+s,a2,to,v(0,1,0))}
+    for(const[s,fz,kz]of[['R',.35,.30],['L',-.38,.46]]){const hip=at(pel,pb,pI,R.pel.a,R['th'+s].a),an=v(-.06,R['sh_'+s].t.y+.028+P.fl*.26,fz),kk=s==='R'?P.kr:P.kl,ks=Math.sign(fz);if(kk>.002)an.lerp(v(-.30,.70+.03*Math.sin(time*5),ks*.88),kk);if(L>.002)an.lerp(v(s==='R'?-.10:.10,.185+.035*P.pad*Math.sin((T.kick||0)*2+(s==='R'?0:3.1)),-.83-.22*wp),L);if(ft>.002)an.y+=ft*(s==='R'?.13:.07);sm('a'+s,an);const kp=v(1-L,.15*(1-L)-L,kz*(1-L));
+      let[kn,a2]=this.ik(hip,an,R['th'+s].len,R['sh_'+s].len,kp);
+      // couché ou en train de se relever : le genou part du côté où il va une fois debout, plutôt que de traverser la planche
+      if((L>.002||wp>.002)&&kn.y<.10){const o=v(1,0,0),p0=kp.clone();let a=0,b=1;for(let i=0;i<7;i++){const m=(a+b)/2;kp.copy(p0).normalize().lerp(o,m);[kn,a2]=this.ik(hip,an,R['th'+s].len,R['sh_'+s].len,kp);if(kn.y<.10)a=m;else b=m}}
+      if(kf<1){sm('k'+s,kp.normalize());[kn,a2]=this.ik(hip,an,R['th'+s].len,R['sh_'+s].len,kp)}else Z['k'+s]?.copy(kp).normalize();this.set('th'+s,hip,kn,kp);this.set('sh_'+s,kn,a2,kp);
+      const to=a2.clone().add(v(.165,-.065,s==='R'?.095:.02).lerp(v(s==='R'?-.02:.02,-.135,-.125),L));
+      // le dessus du pied regarde toujours vers le tibia : debout vers le haut, couché vers la planche, talon en l'air
+      this.set('ft'+s,a2,to,sm('d'+s,v(0,1,0).lerp(kn.clone().sub(a2).normalize(),L)))}
     for(const s of['R','L']){const sh=at(pt,cb,cI,R.chest.a,R['ua'+s].a);let t=(s==='R'?P.f:P.b).clone();if(!T.hands)t.y+=((hy-.75)*.8+Math.sin(time*3+(s==='R'?0:2))*.02)*(1-(s==='R'?P.af:P.ab))*(1-P.pad);
       if(s==='L')t.lerp(v(.27,.05,.02),P.grab);
       if(wh>.002)t.lerp(v(s==='R'?-.20:.20,.075,.36-.10*ws),wh);

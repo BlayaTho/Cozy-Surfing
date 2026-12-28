@@ -92,7 +92,7 @@ h2{font-weight:700;font-size:clamp(38px,8vmin,76px);line-height:.95}
 .opt{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:6px 12px;margin-top:12px;max-width:620px}.opt span{font-weight:600}.opt div{display:flex;flex-wrap:wrap;gap:6px}.opt button,.pgo button{border:0;border-radius:10px;min-height:44px;padding:0 14px;background:#fff8ea1a;color:inherit;font:16px Barlow,sans-serif;cursor:pointer}.opt button[aria-pressed=true]{background:var(--foam);color:var(--deep);font-weight:600}
 #pause{background:#03202cd9;padding:0;overflow:hidden}#pause>:first-child{margin:0}#pause header{max-width:calc(620px + 2*var(--p) + var(--sl) + var(--sr));display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(12px + var(--st)) calc(var(--p) + var(--sr)) 12px calc(var(--p) + var(--sl))}#pause header>*{margin:0}#pb{flex:1 1 0;min-height:0;overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;padding:2px calc(var(--p) + var(--sr)) calc(24px + var(--sb)) calc(var(--p) + var(--sl))}#pause h2{font-size:36px}#pause .btn{font-size:21px;padding:8px 24px 10px;min-height:46px;border-radius:10px}
 .pgo{display:flex;gap:8px;max-width:620px;margin-top:14px}.pgo button{flex:1 1 0;min-width:0;padding:0 6px;font-weight:600}
-.fxs{margin-top:12px!important}#pause .fxs div{flex-wrap:nowrap;align-items:center;gap:12px}.fxs input{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--coral);touch-action:pan-y}.fxs output{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}details{max-width:620px;margin-top:16px;border-top:1px solid #fff8ea26}summary{font-weight:600;min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";width:8px;height:8px;margin-right:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}details[open] summary::after{transform:rotate(225deg)}details .opt:first-of-type{margin-top:0}#gpui{color:var(--sun);opacity:1!important}#gpui[hidden]{display:none}#gpui b{font-weight:600}details p{margin:6px 0 0;font-size:14px!important;opacity:.75}
+.fxs{margin-top:12px!important}#pause .fxs div{flex-wrap:nowrap;align-items:center;gap:12px}.fxs input{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--coral);touch-action:pan-y}.fxs output{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}details{max-width:620px;margin-top:16px;border-top:1px solid #fff8ea26}summary{font-weight:600;min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"";width:8px;height:8px;margin-right:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}details[open] summary::after{transform:rotate(225deg)}details .opt:first-of-type{margin-top:0}#gpui,#gpus{color:var(--sun);opacity:1!important}#gpus[hidden],#soft[hidden]{display:none}#soft{display:flex;align-items:center;gap:16px;max-width:620px;margin-top:14px;padding:10px 10px 10px 16px;border-radius:10px;background:#03202cb8;font-size:15px;line-height:1.4}#soft p{margin:0;flex:1}#soft b{color:var(--sun);font-weight:600}#soft button{border:0;border-radius:8px;min-height:44px;padding:0 14px;background:#fff8ea26;color:inherit;font:600 15px Barlow,sans-serif;cursor:pointer}#gpui[hidden]{display:none}#gpui b{font-weight:600}details p{margin:6px 0 0;font-size:14px!important;opacity:.75}
 @media (max-width:600px){.opt{grid-template-columns:1fr}.opt div{flex-wrap:nowrap}.opt button{flex:1 1 auto;padding:0 8px;font-size:15px}.pgo{display:grid;grid-template-columns:1fr 1fr}}
 .touch.tuning.play.free #jump{right:calc(min(350px,46vw) + 14px)!important}.touch.tuning.play.free #boost{right:calc(min(350px,46vw) + 14px)!important;bottom:146px!important}
 @media (orientation:portrait) and (max-width:760px){#steer i{width:70px;height:70px}#touch #jump{width:84px;height:84px;right:20px}#touch #boost{right:30px;bottom:134px;width:64px;height:64px}#touch #loop{right:30px;bottom:216px}.touch.tuning.play.free #jump{right:20px!important;bottom:calc(44vh + 16px)!important}.touch.tuning.play.free #boost{right:128px!important;bottom:calc(44vh + 20px)!important}.touch.tuning #steer{bottom:calc(44vh + 16px)}.touch #hint{bottom:296px!important}}
@@ -161,6 +161,7 @@ body:not(.padseen) .gp{display:none}body.pad .keys.kb,body.pad .keys.tc,body.pad
 <div id="ib"><button id="cbtn" aria-label="Ouvrir un coffre" title="Ouvrir un coffre" hidden><svg viewBox="0 0 24 24"><path d="M3 10.500V9a4.500 4.500 0 0 1 4.500-4.500h9A4.500 4.500 0 0 1 21 9v1.500M3 10.500h18V19H3zM10 9.500h4V14h-4zM12 11.500v.6"/></svg><b>Coffre prêt<span class="kb"> (B)</span></b></button><button id="pau" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
 <section class="scr" id="menu"><h1>Surfing Cosy</h1>
 <p>Les commandes s'affichent pendant que tu joues.</p>
+<div id="soft" role="status" hidden><p><b>Ton navigateur n’utilise pas ta carte graphique.</b> Le jeu sera lent. Chrome ou Edge : Paramètres, Système, active l’accélération graphique, puis relance. Firefox : Paramètres, Général, Performances.</p><button type="button" id="softx" aria-label="Fermer">Compris</button></div>
 <div id="dest" class="wsel" role="group" aria-label="Destination de la Balade"><span>Destination</span><button data-w="iles">Archipel</button><button data-w="miami">Miami Beach</button><button data-w="prov">La Provence</button><button data-w="bret">Côte sauvage</button><button data-w="anta">Antarctique</button></div><div class="pick"><button class="card" id="gof"><b>Balade</b><span>Sans chrono ni score. Va où tu veux et profite des vagues.</span></button></div><div class="two"><button id="lmb" class="lbtn"><svg viewBox="0 0 24 24"><path d="M3 10.500V9a4.500 4.500 0 0 1 4.500-4.500h9A4.500 4.500 0 0 1 21 9v1.500M3 10.500h18V19H3zM10 9.500h4V14h-4zM12 11.500v.6"/></svg><span>Coffres</span><em data-ln hidden></em></button><button data-duo class="lbtn"><svg viewBox="0 0 24 24"><path d="M9 11.500a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400zM3 19c.4-3.200 2.800-5 6-5s5.600 1.800 6 5M16 5.500a3 3 0 0 1 0 5.700M17.500 14.300c2 .6 3.200 2.200 3.500 4.700"/></svg><span>Jouer à deux</span></button><button class="lbtn" data-fs hidden><svg viewBox="0 0 24 24"><path/></svg><span></span></button></div><div id="liens"><button class="slink" data-sav>Exporter ou charger ma partie</button><button class="slink" id="bob" aria-expanded="false" aria-controls="bonus">Modes bonus</button></div>
 <div id="bonus" class="pick" hidden><button class="card" id="go"><b>Défi surf</b><span>Une vague sans fin, trois chutes</span><i id="best"></i></button>
 <button class="card" id="gok"><b>Kitesurf</b><span>Trois minutes de vent fort</span><i id="bestk"></i></button></div></section>
@@ -169,7 +170,7 @@ body:not(.padseen) .gp{display:none}body.pad .keys.kb,body.pad .keys.tc,body.pad
 <div class="opt fr" id="hours"><span>Moment</span><div><button data-h="cycle">Cycle</button><button data-h="day">Jour</button><button data-h="dusk">Couchant</button><button data-h="night">Nuit</button><button data-h="storm">Tempête</button></div></div>
 <div id="gl" class="opt fr"><span>Planche</span><div><button data-g="0">Surf</button><button data-g="1">Kitesurf</button><button data-g="2">Planche à voile</button></div></div>
 <div class="opt"><span>Audio</span><div><button id="snd" aria-pressed="true">Sons</button><button id="mus" class="fr" aria-pressed="true">Musique</button></div></div>
-<details><summary>Image et commandes</summary><div id="qual" class="opt" role="group" aria-label="Qualité d'image"><span>Image</span><div><button data-q="auto">Auto</button><button data-q="0">Fluide</button><button data-q="1">Équilibrée</button><button data-q="2">Belle</button><button data-q="3">Ultra</button></div></div><p id="qinfo"></p><p id="gpui" hidden><b></b>Si ton PC a une vraie carte graphique, ouvre les Paramètres Windows, puis Système, Affichage, Graphiques. Choisis l’application où tu joues, mets Performances élevées et relance-la.</p>
+<details><summary>Image et commandes</summary><div id="qual" class="opt" role="group" aria-label="Qualité d'image"><span>Image</span><div><button data-q="auto">Auto</button><button data-q="0">Fluide</button><button data-q="1">Équilibrée</button><button data-q="2">Belle</button><button data-q="3">Ultra</button></div></div><p id="qinfo"></p><p id="gpus" hidden><b>Ton navigateur n’utilise pas ta carte graphique.</b> Le jeu sera lent. Chrome ou Edge : Paramètres, Système, active l’accélération graphique, puis relance. Firefox : Paramètres, Général, Performances.</p><p id="gpui" hidden><b></b>Si ton PC a une vraie carte graphique, ouvre les Paramètres Windows, puis Système, Affichage, Graphiques. Choisis l’application où tu joues, mets Performances élevées et relance-la.</p>
 <div id="cols" class="opt"><span>Couleurs</span><div><button data-k="agx">AgX</button><button data-k="vif">D’origine</button></div></div>
 <label class="opt fxs"><span>Bloom</span><div><input type="range" id="fxb" min="0" max="100" step="5"><output></output></div></label>
 <label class="opt fxs"><span>Flou de mouvement</span><div><input type="range" id="fxm" min="0" max="100" step="5"><output></output></div></label>
@@ -862,9 +863,9 @@ function strip(xs,cols){const m=cols.length,n=xs.length,ix=new Float32Array(n*m)
   const g=new THREE.InstancedBufferGeometry();g.setAttribute('ix',new THREE.BufferAttribute(ix,1));g.setAttribute('iv',new THREE.BufferAttribute(iv,1));g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(3),3));g.IF=idx(true);g.IB=idx(false);g.setIndex(g.IF);return g}
 const spread=(a,d,x0,x1)=>{const L=[x0];const i0=Math.ceil(Math.asinh(x0/a)/d+.3),i1=Math.floor(Math.asinh(x1/a)/d-.3);for(let i=i0;i<=i1;i++)L.push(a*Math.sinh(i*d));L.push(x1);return L};
 class Sea{
-  constructor(scene,U){this.U=U;this.g=new THREE.Group();scene.add(this.g);const m=(vs,d)=>new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:U,vertexShader:vs,fragmentShader:WATER_FS,side:WSIDE,defines:WMOB?{...d,MOB:1}:d});const ul=q=>q.ultra?{ULTRA:1}:{};this.farM=q=>this.V['f'+!!q.ultra]||=m(WATER_VS_FREE,{FREE:1,FAR:1,...ul(q)});this.midM=q=>this.V['m'+!!q.lite+!!q.ultra+!!q.low]||=m(WATER_VS_FREE,{FREE:1,MID:1,COL:1,...(q.low?{MINI:1}:{}),...(q.lite?{LITE:1}:{}),...ul(q)});this.V={};this.B={};
+  constructor(scene,U){this.U=U;this.g=new THREE.Group();scene.add(this.g);const m=(vs,d)=>new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:U,vertexShader:vs,fragmentShader:WATER_FS,side:WSIDE,defines:WMOB||this.eco?{...d,MOB:1}:d});const ul=q=>q.ultra?{ULTRA:1}:{};this.farM=q=>this.V['f'+!!q.ultra]||=m(WATER_VS_FREE,{FREE:1,FAR:1,...ul(q)});this.midM=q=>this.V['m'+!!q.lite+!!q.ultra+!!q.low]||=m(WATER_VS_FREE,{FREE:1,MID:1,COL:1,...(q.low?{MINI:1}:{}),...(q.lite?{LITE:1}:{}),...ul(q)});this.V={};this.B={};
     // une matière par variante, gardée en vie : changer de qualité ne recompile rien
-    this.nearM=q=>q.low?this.midM(q):this.V['n'+!!q.lite+!!q.clear+!!q.ultra]||=m(WATER_VS_FREE,{FREE:1,COL:1,...ul(q),...(q.lite?{LITE:1}:{}),...(q.clear?{CLEAR:1}:{})});this.oneM=q=>this.V['o'+!!q.lite+!!q.low]||=m(WATER_VS,q.lite?{LITE:1,...(q.low?{MINI:1}:{})}:{});this.C=[];this.S=[]}
+    this.nearM=q=>q.low?this.midM(q):this.V['n'+!!q.lite+!!q.clear+!!q.ultra+!!this.eco]||=m(WATER_VS_FREE,{FREE:1,COL:1,...ul(q),...(q.lite?{LITE:1}:{}),...(q.clear?{CLEAR:1}:{})});this.oneM=q=>this.V['o'+!!q.lite+!!q.low]||=m(WATER_VS,q.lite?{LITE:1,...(q.low?{MINI:1}:{})}:{});this.C=[];this.S=[]}
   build(q){for(const k in this.B)this.B[k].g.visible=false;const b=this.B[q.n]||(this.B[q.n]=this.make(q));b.g.visible=true;this.C=b.C;this.S=b.S;this.NF=b.NF;this.colX(b);for(const c of this.C)if(c.kind===0)c.m.material=c.mid?this.midM(q):this.nearM(q);for(const c of this.S)c.m.material=this.oneM(q)}
   // Une image d'un point par colonne et par vague (la plus proche, celle d'avant, celle d'après). Entiers 32 bits : valeurs exactes, et tous les appareils savent dessiner dedans.
   colX(b){const W=b.X.length;if(!b.col){b.col=new THREE.WebGLRenderTarget(W,3,{format:THREE.RGBAIntegerFormat,type:THREE.UnsignedIntType,internalFormat:'RGBA32UI',minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false});const t=b.ix=new THREE.DataTexture(Float32Array.from(b.X),W,1,THREE.RedFormat,THREE.FloatType);t.needsUpdate=true}
@@ -931,7 +932,7 @@ const USTEPS=[[3,1.5],[3,1.25],[3,1],[3,.9],[3,.8],[3,.7]],U1=2; // jamais sous 
 // Qualité choisie à la main : elle ne change jamais, seule la définition baisse pour tenir 60 images/s
 const FIXED=TIERS.map((t,k)=>t.ultra?USTEPS:STEPS.filter(s=>s[0]===k||k===0&&s[0]===4));
 function guessStep(gl,touch){let r='';try{const e=gl.getExtension('WEBGL_debug_renderer_info');r=String(gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||'')}catch(e){}guessStep.name_=r;
-  if(/swiftshader|llvmpipe|basic render|softpipe/i.test(r))return 16;
+  if(/swiftshader|llvmpipe|basic render|softpipe/i.test(r))return touch?16:17;
   if(/adreno.{0,8}\b[3-5]\d\d|adreno.{0,8}\b6[01]\d|mali-(t|g3|g5[0-7]|4)|powervr/i.test(r))return 11;
   if(touch)return 7;
   if(/intel/i.test(r)&&!/arc/i.test(r)||/radeon(\(tm\))?( rx)?( vega \d+)?( \d{3}m)? graphics/i.test(r))return 8;
@@ -1864,7 +1865,7 @@ const LK='lame.loot',COSTS=[15000,35000,57500,80000],ODDS=[['Couleur',28],['Clas
 // les tenues (TENUES) sont rangées dans own comme les planches, sous « t-… » ; LV1 : une seule finition
 const LV1=s=>s.k!=='s';// les chapeaux aussi, sous « h-… », avec sept variantes (HV)
 // propres à chaque appareil (qualité, carte graphique, écran) : jamais dans le code de sauvegarde
-const LOCAL=/^lame\.(q|gpu|big|hz|marg|fx[bmg]|step\d*|tier|cap|uno|utry|gv|mes|aa|loot\.b)$/;
+const LOCAL=/^lame\.(q|gpu|big|hz|marg|fx[bmg]|step\d*|tier|cap|uno|utry|gv|mes|aa|eco|soft|loot\.b)$/;
 const N=x=>Math.min(1e12,Math.max(0,Math.floor(+x)||0));
 const Loot={bal:0,tot:0,n:0,dry:0,own:{},eq:'',ten:'t-maillot',hat:'',
  parse(o){if(!o||typeof o!=='object')return;this.bal=N(o.bal);this.tot=N(o.tot);this.n=N(o.n);this.dry=N(o.dry);this.own={};for(const k in o.own||{})if(/^[\w-]+:\d$/.test(k))this.own[k]=Math.max(1,N(o.own[k]));this.eq=typeof o.eq==='string'&&this.own[o.eq]?o.eq:'';this.ten=TENID[o.ten]&&this.own[o.ten+':0']?o.ten:'t-maillot';this.hat=typeof o.hat==='string'&&HATID[o.hat.split(':')[0]]&&this.own[o.hat]?o.hat:''},
@@ -2988,7 +2989,7 @@ function initSave(X){
 </script>
 <script>// Plein écran : ordinateur, Android et iPad ont le vrai. L'iPhone le refuse aux jeux web : on y explique l'ajout à l'écran d'accueil, qui ouvre le jeu sans barre.
 // Le bouton (data-fs, accueil et pause) reste caché si le jeu est déjà sans barre, ou si la page qui l'entoure l'interdit.
-const VERSION=141;
+const VERSION=142;
 function initEcran(){
   const D=document,R=D.documentElement,box=D.getElementById('fsh'),B=[...D.querySelectorAll('[data-fs]')],go=R.requestFullscreen||R.webkitRequestFullscreen,out=D.exitFullscreen||D.webkitExitFullscreen,st={};
   const on=()=>!!(D.fullscreenElement||D.webkitFullscreenElement),app=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,can=!!go&&!!(D.fullscreenEnabled??D.webkitFullscreenEnabled);
@@ -3010,7 +3011,7 @@ const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),TES
 const touch=matchMedia('(pointer:coarse)').matches;if(touch)document.body.classList.add('touch');
 const canvas=$('c');let R;
 try{R=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:TEST});if(!R.capabilities.isWebGL2)throw 0}
-catch(e){$('lt').textContent="Ce navigateur n'affiche pas la 3D (WebGL 2). Essaie avec une version récente de Chrome, Safari, Edge ou Firefox.";return}
+catch(e){$('lt').textContent="Ce navigateur n'affiche pas la 3D (WebGL 2). Essaie avec une version récente de Chrome, Safari, Edge ou Firefox. Sur ordinateur, vérifie aussi que l’accélération graphique est activée dans les paramètres du navigateur, partie Système.";return}
 R.outputColorSpace=THREE.LinearSRGBColorSpace;R.autoClear=false;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.25,40000);
 // vraie cadence de l'écran, mesurée pendant le chargement
@@ -3028,7 +3029,7 @@ for(const t of[tWater,tFoam]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=
 const U={uX:{value:0},uXb:{value:0},uT:{value:0},uFlow:{value:0},uSec:{value:W.sec},uSun:{value:SUN},uCx:{value:0},tA:{value:ftex(TA)},tB:{value:ftex(TB)},tCube:{value:tCube},tSky:{value:tOpen},tSky2:{value:tOpen},uMx:{value:0},uTi:{value:v(1,1,1)},uVR:{value:new THREE.Vector2(400,500)},tWater:{value:tWater},tFoam:{value:tFoam},uSurf:{value:v(0,0,0)},uSurfOn:{value:1},uAmp:{value:1},uQo:{value:0},uSw:{value:1},uLag:{value:0},uKite:{value:new THREE.Vector4()},uFree:{value:0},LAM:{value:LAM},uGlow:{value:0},uSC:{value:v(1,1,1)},uAC:{value:v(1,1,1)},uGC:{value:v(1,1,1)},uHT:{value:v(1.06,.93,.68)},uHG:{value:v(1,.74,.42)},uSlp:{value:.565},uDusk:{value:0},uV0:{value:v(1,1,1)},uV1:{value:v(1,1,1)},tRef:{value:null},tUw:{value:null},uUw:{value:0},tFm:{value:null},tSh:{value:null},uDV:{value:new THREE.Vector2(1,1)},uFm:{value:v(0,0,256)},uSM:{value:new THREE.Matrix4()},uFg:{value:1},uStm:{value:0},uBio:{value:0},uDk:{value:30},uFl:{value:0},uVa:{value:1},uSe:{value:0},uTu:{value:new THREE.Vector4(0,1,1,0)},uWt:{value:0},uK0:{value:0},uNF:{value:0},tMap:{value:tMap},uIr:{value:v(0,0,1200)},uGf:{value:GF},uSk:{value:1},uUn:{value:new THREE.Vector4()},uReef:{value:reefV()},uWa:{value:new THREE.Vector4(...MAPS[map0].wa)},uWb:{value:v(...MAPS[map0].tb)}};
 const G3=THREE.GLSL3;
 const sky=new THREE.Mesh(new THREE.SphereGeometry(10,32,24),new THREE.ShaderMaterial({glslVersion:G3,uniforms:U,vertexShader:SKY_VS,fragmentShader:SKY_FS,side:THREE.BackSide,depthWrite:false}));sky.frustumCulled=false;sky.renderOrder=10;scene.add(sky);
-const sea=new Sea(scene,U);
+const sea=new Sea(scene,U);sea.eco=!touch&&recall('lame.eco')==='1';
 let world=new World(scene,U,touch);let free=false;
 scene.matrixWorldAutoUpdate=false;const sunL=new THREE.DirectionalLight(0xffd9a0,4.4);sunL.position.copy(SUN);scene.add(sunL,sunL.target);const hemi=new THREE.HemisphereLight(0xa8ccec,0x1d6a70,1.5);scene.add(hemi);const fill=new THREE.DirectionalLight(0xffe6c8,1.5);fill.position.set(-.6,.5,.8);scene.add(fill);
 const J=new Juice(scene,U),S=new Surfer(scene,tHn),A=new Kite(scene,U),RG=new Rig(scene,U);let kite=false,fk=recall('lame.fk')==='1',ws=recall('lame.fk')==='2';const fkOn=()=>free&&fk,wsOn=()=>free&&ws; // ws : planche à voile, en Balade
@@ -3098,7 +3099,8 @@ function updTrail(dt,q=TR0,G_=G){const{L:trail,A:tA_,g:tg,m:trailM}=q;// sur la 
 if(touch&&devicePixelRatio>=2.5){TIERS[2].msaa=0;TIERS[3].msaa=2;TIERS[2].dx=.030}
 // Appareil juste : Équilibrée et Belle échangent leur anticrénelage matériel contre le lissage de l'image finale, seulement si ça leur permet de tenir. Retenu (lame.aa) d'une visite à l'autre.
 const AA0=[TIERS[1].msaa,TIERS[2].msaa],aaSet=(a,b)=>{TIERS[1].msaa=a?0:AA0[0];TIERS[2].msaa=b?0:AA0[1]};{const a=recall('lame.aa')||'';aaSet(a[0]==='1',a[1]==='1')}
-let QL=TIERS[STEPS[step0][0]],gov=null;const tierN=()=>QL.low?0:TIERS.indexOf(QL); // Mini compte comme Fluide
+// eco : ordinateur trop juste, d'après la mesure du démarrage. Il reçoit les mêmes allègements qu'un téléphone. Les autres gardent leur image.
+let mFe_,mFxe_;const mFe=()=>mFe_||=mk(FF,FU),mFxe=()=>mFxe_||=mk('\n#define FX 1\n'+FF,FU);let eco=!touch&&recall('lame.eco')==='1',QL=TIERS[STEPS[step0][0]],gov=null;const thin=()=>touch||eco||QL.low;const tierN=()=>QL.low?0:TIERS.indexOf(QL); // Mini compte comme Fluide
 const PN=2200,pg=new THREE.InstancedBufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:8},(_,i)=>{const a=(i+.5)*Math.PI/4,k=1/Math.cos(Math.PI/8);return[Math.max(-1,Math.min(1,Math.cos(a)*k)),Math.max(-1,Math.min(1,Math.sin(a)*k)),0]}).flat(),3));pg.setIndex([0,1,2,0,2,3,0,3,4,0,4,5,0,5,6,0,6,7]);
 const pa=new Float32Array(PN*4),pb=new Float32Array(PN*4),pc=new Float32Array(PN*4);const Ba=new THREE.InstancedBufferAttribute(pa,4),Bb=new THREE.InstancedBufferAttribute(pb,4),Bc=new THREE.InstancedBufferAttribute(pc,4);pg.setAttribute('A',Ba);pg.setAttribute('B',Bb);pg.setAttribute('C',Bc);const py=new Float32Array(PN),By=new THREE.InstancedBufferAttribute(py,1);pg.setAttribute('Y',By);
 const spray=new THREE.Mesh(pg,new THREE.ShaderMaterial({glslVersion:G3,uniforms:{...U,tSpray:{value:tSpray}},transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
@@ -3159,7 +3161,7 @@ const mB=mk(`uniform sampler2D t;uniform vec2 d,rs;uniform float th;vec3 g(vec2 
 // rayons de soleil : calculés en petit à partir du halo, donc sans grain, et lus une seule fois dans l'image finale
 const mR=mk(`uniform sampler2D b;uniform vec2 sp;void main(){vec2 q=(sp-u)*.0472;vec3 r=vec3(0.);float w=.467;for(int i=0;i<20;i++){r+=max(texture(b,u+q*(float(i)+.5)).rgb-.45,0.)*w;w*=.944;}oC=vec4(r,1.);}`,{b:{value:null},sp:{value:new THREE.Vector2()}});
 // Effets réglables (Pause, Image et commandes), de 0 à 100. À 0, l'effet ne coûte rien.
-const FXD={b:50,m:touch||matchMedia('(prefers-reduced-motion: reduce)').matches?0:35,g:15},FXV={};for(const k in FXD){const v=recall('lame.fx'+k);FXV[k]=v===null||v===''||!isFinite(v)?FXD[k]:cl(+v,0,100)}
+const FXD={b:50,m:touch||matchMedia('(prefers-reduced-motion: reduce)').matches?0:35,g:15},FXV={};for(const k in FXD){const v=recall('lame.fx'+k);FXV[k]=v===null||v===''||!isFinite(v)?FXD[k]:cl(+v,0,100)}const fxAll=FXV;
 const FF=(touch?'\n#define KH 2.2\n':'\n#define KH 1.3\n')+`uniform sampler2D t,b,bw,bx,ry;uniform vec2 rs,sw;uniform mat4 iR,pR;uniform vec4 mm;uniform vec2 mb,fxv;uniform vec4 gd;
 #define TT(p) texture(t,min(p,vec2(.9992))*rs)
 vec3 up5(vec2 p){vec2 z=vec2(textureSize(t,0)),q=min(p,vec2(.9992))*rs*z,c=floor(q-.5)+.5,f=q-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,m=rs-.6/z;
@@ -3190,14 +3192,21 @@ uniform vec2 uo;uniform float wet,time,asp,dim,spd,ca,fl,agx;uniform vec3 sp,ry0
  
  
 #ifdef MIN
- vec3 c=TT(p).rgb;
+ vec3 c=TT(p).rgb; // sur ordinateur, les pixels de Mini se voient : on y garde le lissage des contours
 #else
  vec3 c;if(sw.x>0.){c=vec3(0.);for(int i=0;i<4;i++){vec3 v=TT(p+sw*vec2(i<2?-1.:1.,i==0||i==2?-1.:1.)).rgb;c+=v/(1.+max(v.r,max(v.g,v.b)));}c*=.25;c/=max(1.-max(c.r,max(c.g,c.b)),.02);}else c=float(textureSize(t,0).x)*rs.x*dFdx(u.x)<.97?up5(p):TT(p).rgb;
+#endif
 #ifdef FX
- {vec2 px=1./(vec2(textureSize(t,0))*rs);vec3 a=TT(p+px*vec2(-.5,-.5)).rgb,b2=TT(p+px*vec2(.5,-.5)).rgb,c2=TT(p+px*vec2(-.5,.5)).rgb,d2=TT(p+px*.5).rgb;vec3 W=vec3(.3,.59,.11);float A=sqrt(dot(a,W)),B=sqrt(dot(b2,W)),C=sqrt(dot(c2,W)),D=sqrt(dot(d2,W));vec2 n=vec2((A+B)-(C+D),(A+C)-(B+D));c=max(c+clamp((c-(a+b2+c2+d2)*.25)*.8,-.25,.25),c*.72);float l=length(n);if(l>.10){n/=l;c=(c+TT(p+n*px*.9).rgb+TT(p-n*px*.9).rgb)/3.;}}
+ {vec2 px=1./(vec2(textureSize(t,0))*rs);vec3 a=TT(p+px*vec2(-.5,-.5)).rgb,b2=TT(p+px*vec2(.5,-.5)).rgb,c2=TT(p+px*vec2(-.5,.5)).rgb,d2=TT(p+px*.5).rgb;vec3 W=vec3(.3,.59,.11);float A=sqrt(dot(a,W)),B=sqrt(dot(b2,W)),C=sqrt(dot(c2,W)),D=sqrt(dot(d2,W));vec2 n=vec2((A+B)-(C+D),(A+C)-(B+D));float l=length(n);
+#ifdef MIN
+  if(l>.05){n/=l;vec3 e=(c+TT(p+n*px*.8).rgb+TT(p-n*px*.8).rgb+TT(p+n*px*1.7).rgb+TT(p-n*px*1.7).rgb)*.2;c=mix(c,e,smoothstep(.05,.14,l));}}
 #else
+  c=max(c+clamp((c-(a+b2+c2+d2)*.25)*.8,-.25,.25),c*.72);if(l>.10){n/=l;c=(c+TT(p+n*px*.9).rgb+TT(p-n*px*.9).rgb)/3.;}}
+#endif
+#elif !defined(MIN)
  {vec2 px=1.1/(vec2(textureSize(t,0))*rs);vec3 q4=TT(p+vec2(px.x,0.)).rgb+TT(p-vec2(px.x,0.)).rgb+TT(p+vec2(0.,px.y)).rgb+TT(p-vec2(0.,px.y)).rgb;vec3 dt=c-q4*.25;c=max(c+clamp(dt*.55,-.25,.25),c*.72);}
 #endif
+#ifndef MIN
 // Flou de mouvement : chaque pixel est replacé sur la mer (ou à l'horizon), puis là où il était à l'image d'avant ; on moyenne le long du trajet.
  // mb : durée d'exposition, hauteur de la caméra. mm : le surfeur (centre, rayon), qui reste net et ne bave pas sur l'eau.
  if(mb.x>0.){vec4 a=iR*vec4(u*2.-1.,1.,1.);vec3 d=normalize(a.xyz/a.w);vec4 q=pR*vec4(d*(d.y<-.002?min(mb.y/-d.y,500.):500.),1.);vec2 v=(u-(q.xy/q.w*.5+.5))*mb.x*(1.+spd*.4),A=vec2(asp,1.);float n=length(v*A);v*=min(1.,.055/max(n,1e-5))*SM(u);n=min(n,.055)*SM(u)/fwidth(u.y);
@@ -3230,7 +3239,7 @@ c+=h/(1.+KH*max(h.r,max(h.g,h.b)));} // le soleil ne noie pas l'image
 #ifndef MIN
  if(fxv.y>0.){vec2 g=floor(gl_FragCoord.xy/max(1.,floor(1./fwidth(u.y)/950.+.5)));float l=clamp(dot(c,vec3(.3,.59,.11)),0.,1.);c+=(h1(g)+h1(g.yx+71.)-1.)*fxv.y*.13*(.35+2.6*l*(1.-l));}
 #endif
- oC=vec4(c,1.);}`,GD=new THREE.Vector4(1,1,1,1),FU={gd:{value:GD},t:{value:null},b:{value:null},bw:{value:null},bx:{value:null},iR:{value:new THREE.Matrix4()},pR:{value:new THREE.Matrix4()},mm:{value:new THREE.Vector4(0,0,1,0)},mb:{value:new THREE.Vector2()},fxv:{value:new THREE.Vector2()},ry:{value:null},sw:{value:new THREE.Vector2()},rs:{value:new THREE.Vector2(1,1)},uo:{value:new THREE.Vector2()},wet:{value:0},time:{value:0},asp:{value:1},dim:{value:1},ry0:{value:new THREE.Vector3(1,.83,.58)},spd:{value:0},ca:{value:0},fl:{value:0},agx:{value:(recall('lame.col')||(touch?'vif':'agx'))==='agx'?1:0},sp:{value:new THREE.Vector3()}},mF=mk((touch?'':'\n#define BIG 1\n')+FF,FU),mFx=mk('\n#define FX 1\n'+(touch?'':'#define BIG 1\n')+FF,FU),mFm=mk('\n#define MIN 1\n'+FF,FU);const SP=new THREE.Vector3();
+ oC=vec4(c,1.);}`,GD=new THREE.Vector4(1,1,1,1),FU={gd:{value:GD},t:{value:null},b:{value:null},bw:{value:null},bx:{value:null},iR:{value:new THREE.Matrix4()},pR:{value:new THREE.Matrix4()},mm:{value:new THREE.Vector4(0,0,1,0)},mb:{value:new THREE.Vector2()},fxv:{value:new THREE.Vector2()},ry:{value:null},sw:{value:new THREE.Vector2()},rs:{value:new THREE.Vector2(1,1)},uo:{value:new THREE.Vector2()},wet:{value:0},time:{value:0},asp:{value:1},dim:{value:1},ry0:{value:new THREE.Vector3(1,.83,.58)},spd:{value:0},ca:{value:0},fl:{value:0},agx:{value:(recall('lame.col')||(touch?'vif':'agx'))==='agx'?1:0},sp:{value:new THREE.Vector3()}},mF=mk((touch?'':'\n#define BIG 1\n')+FF,FU),mFx=mk('\n#define FX 1\n'+(touch?'':'#define BIG 1\n')+FF,FU),mFm=mk('\n#define MIN 1\n'+(touch?'':'#define FX 1\n')+FF,FU);const SP=new THREE.Vector3();
 let SS=1,fineK=1,scale=STEPS[step0][1],VW=0,VH=0,RW=0,RH=0;
 // Marges de l'encoche et de la barre du bas. Certains lanceurs plein écran ne les transmettent pas : sur iPhone, on les déduit de la taille de l'écran.
 let marg=recall('lame.marg')||'auto';
@@ -3247,7 +3256,7 @@ function sub(){const e=exact||QL.low?1:subE(),W2=rt.width,H2=rt.height,w=Math.ma
 let DW=2,DH=2;
 let dirty=true,rz=0;const resizeSoon=()=>{clearTimeout(rz);rz=setTimeout(resize,120);resize()};
 let clearP=recall('lame.clear')||'auto';
-function setStep([t,k],force){const q=TIERS[t];q.clear=!q.low&&(clearP==='1'||clearP!=='0'&&(touch?t>1:t>0));scale=k;if(q!==QL||force||!sea.C.length){if(!q.ultra)uFree();QL=q;trailM.material=TRM[+!!q.lite];sea.build(q);for(const p of pool)p.l=0}resize()}
+function setStep([t,k],force){const q=TIERS[t];q.clear=!q.low&&(clearP==='1'||clearP!=='0'&&(thin()?t>1:t>0));scale=k;if(q!==QL||force||!sea.C.length){if(!q.ultra)uFree();QL=q;trailM.material=TRM[+!!q.lite];sea.build(q);for(const p of pool)p.l=0}resize()}
 addEventListener('resize',resizeSoon);for(const t of[500,1000,2000,4000])setTimeout(resizeSoon,t); // écran d'accueil de l'iPhone : la page grandit peu après l'ouverture
 addEventListener('orientationchange',()=>setTimeout(resize,350));const FR=new THREE.Frustum(),PV=new THREE.Matrix4();
 // --- heure de la journée : ciel, soleil et lumière changent ensemble
@@ -3354,7 +3363,8 @@ const pass=(m,t)=>{fsm.material=m;R.setRenderTarget(t);if(t)R.clear(true,false,f
 // halo, couleurs et image finale. sun : rayons de soleil (faux pour la scène du coffre)
 const M0=new THREE.Matrix4(),VPp=new THREE.Matrix4(),Cp=new THREE.Vector3(),SV=new THREE.Vector3();let mbT=0,mbOk=false,mbK=0;
 // matrices relatives à la caméra : pas de perte de précision loin du centre de la carte. mbT : temps écoulé depuis l'image précédente.
-function motion(on){const u=FU.mb.value;if(on&&mbT===0&&mbK){u.x=FXV.m/100*mbK;return} // en pause : même flou, pour voir l'effet du curseur
+// en mode économe, le flou de mouvement ne reste que si le joueur l'a réglé lui-même
+function motion(on){const u=FU.mb.value,FXV={m:eco&&recall('lame.fxm')===null?0:fxAll.m};if(on&&mbT===0&&mbK){u.x=FXV.m/100*mbK;return} // en pause : même flou, pour voir l'effet du curseur
   u.x=mbK=0;if(on&&mbOk&&mbT>.0005&&mbT<.2&&Cp.distanceToSquared(cam.position)<36){
     M0.makeTranslation(cam.position.x,cam.position.y,cam.position.z);FU.iR.value.multiplyMatrices(PV,M0).invert();FU.pR.value.multiplyMatrices(VPp,M0);mbK=1.5/60/mbT;u.set(FXV.m/100*mbK,Math.max(.8,cam.position.y));
     SV.setFromMatrixPosition(S.M);SV.y+=wsOn()?1.9:.75;const d=Math.max(1,SV.distanceTo(cam.position));SV.project(cam);FU.mm.value.set(SV.x*.5+.5,SV.y*.5+.5,(wsOn()?3.1:1.45)*cam.projectionMatrix.elements[5]*.5/d,0)}
@@ -3366,11 +3376,11 @@ function post(sun){if(noPost){pass(mB,null);return}if(QL.low)mbOk=false;else mot
   // une passe de flou de s vers t, écarts x et y
   const go=(s,t,x,y)=>{b.t.value=s.texture;b.d.value.set(x,y);pass(mB,t)};
   // ordinateur : l'écart grandit avec l'écran, pour que le halo garde la même taille apparente
-  const e=touch?1:cl(VH/900,1,1.6),z=(QL.blur===8?1.5:touch?2.6:1.5)*e;go(b1,b2,z/b1.width,0);go(b2,b1,0,z/b1.height);if(!touch){go(b1,b2,z*2.6/b1.width,0);go(b2,b1,0,z*2.6/b1.height)}
-  if(FXV.b>0){const W=b3.width,H=b3.height,q=touch?2.6:1.5*e;go(b1,b3,q/W,0);go(b3,b4,0,q/H);if(!touch){go(b4,b3,q*2.6/W,0);go(b3,b4,0,q*2.6/H);const w=b5.width,h=b5.height;go(b4,b5,1.3*e/w,0);go(b5,b6,0,1.3*e/h);go(b6,b5,2.8*e/w,0);go(b5,b6,0,2.8*e/h)}}FU.bx.value=b6.texture;FU.bw.value=b4.texture;
+  const lt=thin(),e=touch?1:cl(VH/900,1,1.6),z=(QL.blur===8?1.5:lt?2.6:1.5)*e;go(b1,b2,z/b1.width,0);go(b2,b1,0,z/b1.height);if(!lt){go(b1,b2,z*2.6/b1.width,0);go(b2,b1,0,z*2.6/b1.height)}
+  if(FXV.b>0){const W=b3.width,H=b3.height,q=lt?2.6*e:1.5*e;go(b1,b3,q/W,0);go(b3,b4,0,q/H);if(!lt){go(b4,b3,q*2.6/W,0);go(b3,b4,0,q*2.6/H);const w=b5.width,h=b5.height;go(b4,b5,1.3*e/w,0);go(b5,b6,0,1.3*e/h);go(b6,b5,2.8*e/w,0);go(b5,b6,0,2.8*e/h)}}FU.bx.value=b6.texture;FU.bw.value=b4.texture;
   if(!sun)mF.uniforms.sp.value.z=0;else{SP.copy(SUN).multiplyScalar(5000).add(cam.position).project(cam);const sf=SUN.dot(cam.getWorldDirection(new THREE.Vector3()));mF.uniforms.sp.value.set(SP.x*.5+.5,SP.y*.5+.5,sf>0&&(QL.msaa||!QL.lite)?ss(.15,.7,sf)*(1-ss(1,1.9,Math.max(Math.abs(SP.x),Math.abs(SP.y)))):0);if(!free){mF.uniforms.ca.value=0;mF.uniforms.fl.value=0}mF.uniforms.time.value=W.t%60}
   if(mF.uniforms.sp.value.z>.01){mR.uniforms.b.value=b1.texture;mR.uniforms.sp.value.copy(mF.uniforms.sp.value);pass(mR,b2)}mF.uniforms.ry.value=b2.texture;
-  mF.uniforms.t.value=rt.texture;mF.uniforms.b.value=b1.texture;pass(QL.low?mFm:rt.samples?mF:mFx,null)}
+  mF.uniforms.t.value=rt.texture;mF.uniforms.b.value=b1.texture;pass(QL.low?mFm:rt.samples?eco?mFe():mF:eco?mFxe():mFx,null)}
 
 // --- commandes
 const K={},I={x:0,y:0,j:false,jp:false,jr:false,k:false,kp:false};let mode='menu';
@@ -4335,8 +4345,10 @@ $('tab').onclick=e=>{const s=e.target.dataset?.s;if(!s||s===slot)return;store();
 $('tsave').onclick=()=>{const n=$('tn').value.trim().slice(0,24)||'Réglage '+(Object.keys(mine).length+1);mine[n]=diff();$('tn').value='';store();showTune();$('tn').blur()};
 $('tcopy').onclick=async()=>{const t='Surfing Cosy, réglages : '+JSON.stringify(diff());$('ttxt').value=t;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){$('ttxt').focus();$('ttxt').select()}$('tcopy').textContent=ok?'Copié':'Sélectionné, copie-le';setTimeout(()=>$('tcopy').textContent='Copier mes réglages',1800)};
 $('tpaste').onclick=()=>{try{const m=$('ttxt').value.match(/\{[\s\S]*\}/);setAll(JSON.parse(m[0]));$('tpaste').textContent='Appliqué'}catch(e){$('tpaste').textContent='Texte non reconnu'}setTimeout(()=>$('tpaste').textContent='Appliquer ce texte',1800)};
+// navigateur qui dessine avec le processeur : accélération graphique coupée, ou pilote manquant
+const SOFT=!touch&&/swiftshader|llvmpipe|basic render|softpipe/i.test(guessStep.name_||'');if(SOFT&&recall('lame.soft')!=='1'){$('soft').hidden=false;$('softx').onclick=()=>{$('soft').hidden=true;save('lame.soft','1')}}
 const IGPU=/radeon(\(tm\))?( vega \d+| \d{3}m)? graphics|intel.*(uhd|iris|hd graphics)/i;
-function qInfo(){$('recs').textContent=free&&recV?'Record : '+recV+' km/h'+(recA?', '+recA.toFixed(1).replace('.',',')+' m de haut':''):'';const e=$('qinfo'),gi=$('gpui');gi.hidden=touch||!IGPU.test(guessStep.name_||'');if(!gi.hidden)gi.firstChild.textContent='Le jeu tourne sur « '+((/(AMD|Intel)[^,(]*(\((R|TM)\))?[^,(]*(\((R|TM)\))?[^,(]*Graphics[^,(]*/i.exec((guessStep.name_||'').replace(/^ANGLE \([^,]*, /,''))||['puce intégrée'])[0].trim())+' », la petite puce intégrée au processeur. ';e.textContent=(gov.fps?Math.round(gov.fps)+' images/s, ':'')+'qualité '+QL.n.toLowerCase()+', '+DW+' × '+DH;mark('qual','q',(autoQ?'auto':String(tierN())))}
+function qInfo(){$('recs').textContent=free&&recV?'Record : '+recV+' km/h'+(recA?', '+recA.toFixed(1).replace('.',',')+' m de haut':''):'';const e=$('qinfo'),gi=$('gpui');$('gpus').hidden=!SOFT;gi.hidden=touch||!IGPU.test(guessStep.name_||'');if(!gi.hidden)gi.firstChild.textContent='Le jeu tourne sur « '+((/(AMD|Intel)[^,(]*(\((R|TM)\))?[^,(]*(\((R|TM)\))?[^,(]*Graphics[^,(]*/i.exec((guessStep.name_||'').replace(/^ANGLE \([^,]*, /,''))||['puce intégrée'])[0].trim())+' », la petite puce intégrée au processeur. ';e.textContent=(gov.fps?Math.round(gov.fps)+' images/s, ':'')+'qualité '+QL.n.toLowerCase()+(eco&&!QL.low?' (allégée)':'')+', '+DW+' × '+DH;mark('qual','q',(autoQ?'auto':String(tierN())))}
 const optUI=()=>mark('ctl','c',ctl);$('ctl').onclick=e=>{const c=e.target.dataset?.c;if(!c)return;setCtl(c);save('lame.ctl',c);optUI()};setCtl(ctl);optUI();lockUI();
 const margUI=()=>mark('marg','e',marg);$('marg').onclick=e=>{const m=e.target.dataset?.e;if(!m)return;marg=m;save('lame.marg',m);margins();margUI()};margUI();
 const GL=['Surf','Kitesurf','Planche à voile'],glN=()=>ws?2:fk?1:0,fkUI=()=>{document.body.classList.toggle('fk',fk||ws);mark('gl','g',''+glN())},setGl=n=>{fk=n===1;ws=n===2;$('bal').classList.remove('on');if(G){G.gr=null;G.en=null;G.sw=0;G.ry=0;G.pl=0}muffle(0);save('lame.fk',''+n);fkUI();if(!free)return;S.kiting=fk;A.reset();A.sd=Math.cos(G.th)>=0?1:-1;S.show(true);A.show(fk);RG.reset();RG.show(ws);if(G.air)G.air.kt=false;dirty=true},setFk=b=>setGl(b?1:0);$('gl').onclick=e=>{const g=e.target.dataset?.g;if(g)setGl(+g)};fkUI();
@@ -4365,7 +4377,7 @@ function autoGo(m){if(m)mesE=touch?bestM(m):m;autoQ=true;autoU=false;const p=tou
   // écran rapide : on part tout de suite à la définition qui tient sa cadence ; si aucune des trois premières n'y arrive, on vise un 60 bien régulier
   if(!touch&&p.t===2&&mesE&&hzMax&&HZ.v>85){const B=900/Math.min(HZ.v,144)-.6,j=[0,1,2].findIndex(i=>mesE[1]*(.3+.7*subE(gov.L[i][1])**2)<=B);if(j>=0){gov.i=j;setStep(gov.L[j])}else if(!gov.force)gov.g0=gov.goal=1/54}
   else if(!touch&&p.t<2&&mesE&&hzMax&&HZ.v>85&&mesE[0]*(p.t?1:.62)<=900/Math.min(HZ.v,144)-.6)gov.g0=gov.goal=1/(Math.min(HZ.v,144)*.88)}
-const net=new Net(t=>govSet(FIXED[t],0),t=>{save('lame.tier',''+t);save('lame.cap',t+':'+Date.now())});
+const net=new Net(t=>{if(t<1)ecoSet(true);govSet(FIXED[t],0)},t=>{save('lame.tier',''+t);save('lame.cap',t+':'+Date.now())});
 // Sur téléphone, l'écran est déjà très fin : Ultra n'y dépasse jamais 100 % de définition
 const UL=touch?USTEPS.slice(U1):USTEPS;
 // Ultra en Auto sur téléphone ou carte moyenne : on l'essaie pour de vrai pendant le chargement, une fois, et on ne le garde que s'il laisse un bon tiers de marge pour la chauffe.
@@ -4385,12 +4397,12 @@ let hzM={max:'max','60':'60'}[recall('lame.hz')]||(touch?'60':'auto');let hzMax=
 gov=new Governor(step0,setStep,HZ.v,!touch&&hzMax);gov.force=hzM==='max';
 let hzTop=0;const hzN=L=>L.reduce((a,b)=>Math.abs(b-(hzTop>85?hzTop:120))<Math.abs(a-(hzTop>85?hzTop:120))?b:a); // cadence de l'écran, arrondie
 const hzShow=()=>{hzTop=Math.max(hzTop,HZ.v);$('hz').style.display=hzTop>85||hzM==='max'?'grid':'none'; // une mesure ratée ne fait pas disparaître le choix
-  $('hzl').textContent=hzN([90,120,144,165,180,240,360])+' images/s'};hzShow();addEventListener('pointerup',()=>setTimeout(()=>hzGo(()=>{gov.hz=HZ.v;hzAim();hzShow()}),1500),{once:true});const hzUI=()=>mark('hz','m',hzM);hzUI();$('hz').onclick=e=>{const m=e.target.dataset?.m;if(!m||autoBusy)return;hzM=m;hzMax=m!=='60';gov.force=m==='max';hzAim();gov.ceil=0;gov.ok=0;save('lame.hz',m);hzUI();if(autoQ&&!autoBusy)autoAgain()};let known=false;try{const q=localStorage.getItem('lame.q');if(q&&q!=='auto'&&!(touch&&q==='3')){setQ(q);known=true}else if(recall('lame.gpu')!==guessStep.name_){save('lame.tier','');save('lame.cap','')}else{if(recall('lame.utry')==='1')uNo(21,true);if(isBig()){autoUltra();uTry();known=true}}save('lame.gpu',guessStep.name_)}catch(e){}if(!known)govSet(FIXED[STEPS[step0][0]],0);
+  $('hzl').textContent=hzN([90,120,144,165,180,240,360])+' images/s'};hzShow();addEventListener('pointerup',()=>setTimeout(()=>hzGo(()=>{gov.hz=HZ.v;hzAim();hzShow()}),1500),{once:true});const hzUI=()=>mark('hz','m',hzM);hzUI();$('hz').onclick=e=>{const m=e.target.dataset?.m;if(!m||autoBusy)return;hzM=m;hzMax=m!=='60';gov.force=m==='max';hzAim();gov.ceil=0;gov.ok=0;save('lame.hz',m);hzUI();if(autoQ&&!autoBusy)autoAgain()};let known=false;try{const q=localStorage.getItem('lame.q');if(q&&q!=='auto'&&!(touch&&q==='3')){setQ(q);known=true}else if(recall('lame.gpu')!==guessStep.name_){save('lame.tier','');save('lame.cap','');ecoSet(false)}else{if(recall('lame.utry')==='1')uNo(21,true);if(isBig()){autoUltra();uTry();known=true}}save('lame.gpu',guessStep.name_)}catch(e){}if(!known)govSet(FIXED[STEPS[step0][0]],0);
 free=true;reset();scr('menu');resize();
 for(let i=0;i<60;i++)frame(1/30);
 $('lt').textContent='Préparation de l’océan…';$('bar').firstChild.style.width='92%';
 // compiler les shaders avant d'afficher, sans bloquer la page
-try{R.setRenderTarget(rt);const wait=[R.compileAsync(scene,cam)];for(const m of[mB,mF,mFx]){fsm.material=m;R.setRenderTarget(m===mB?b1:null);wait.push(R.compileAsync(fss,fsc))}await Promise.race([Promise.all(wait),new Promise(r=>setTimeout(r,15000))])}catch(e){}
+try{R.setRenderTarget(rt);const wait=[R.compileAsync(scene,cam)];for(const m of eco?[mB,mFe(),mFxe(),mFm]:[mB,mF,mFx]){fsm.material=m;R.setRenderTarget(m===mB?b1:null);wait.push(R.compileAsync(fss,fsc))}await Promise.race([Promise.all(wait),new Promise(r=>setTimeout(r,15000))])}catch(e){}
 mF.uniforms.wet.value=0;draw();
 const loadT=performance.now();
 // première partie sur cet appareil : on chronomètre quelques images pour partir au bon niveau
@@ -4398,15 +4410,15 @@ function probe(max=320){const gl=R.getContext(),px=new Uint8Array(4),go=()=>{con
   // un téléphone au repos met quelques images à accélérer : seule la fin de la mesure compte
   const e=L.slice(L.length>>1).sort((a,b)=>a-b);return e[e.length>>1]/RELT[TIERS.indexOf(QL)]}
 // Mode Auto, au démarrage et au bouton : on chronomètre, puis on choisit la qualité. Essai d'Ultra seulement si l'appareil est très rapide.
-let autoBusy=false;
+let autoBusy=false;function ecoSet(b){b=b&&!touch;save('lame.eco',b?'1':'');if(b===eco)return;eco=b;sea.eco=b;for(const q of TIERS)q.clear=undefined;setStep([TIERS.indexOf(QL),scale],true)}
 async function autoRun(){if(autoBusy)return;autoBusy=true;try{// chaque qualité est vraiment mesurée : leurs écarts changent beaucoup d'une puce à l'autre
-  const of=t=>{setStep([t,1]);frame(1/60);return probe(200)*RELT[t]};if(touch){setStep([1,1]);frame(1/60);probe(450)}aaSet(0,0);let e=of(1);if(!touch&&e<=1.4)autoUltra();else{const B=hzMax&&HZ.v>85?530/Math.min(HZ.v,144):10;let l1=0,l2=0;
+  const of=t=>{setStep([t,1]);frame(1/60);return probe(200)*RELT[t]};if(touch){setStep([1,1]);frame(1/60);probe(450)}ecoSet(false);aaSet(0,0);let e=of(1);if(!touch&&e>10){ecoSet(true);e=e>60?e*.8:of(1)}if(!touch&&e<=1.4)autoUltra();else{const B=hzMax&&HZ.v>85?530/Math.min(HZ.v,144):10;let l1=0,l2=0;
       if(e>B&&AA0[0]){aaSet(l1=1,0);e=of(1)}let b=e<14?of(2):99;if(b>B&&b<99&&AA0[1]){aaSet(l1,l2=1);b=of(2)}save('lame.aa',''+l1+l2);if(!(b<=(touch?4.5:3.8)&&await tryUltra()))autoGo([e,b])}draw()}catch(x){autoGo()}autoBusy=false}
 if(!known&&!TEST){$('lt').textContent='Réglage de l’image pour ton appareil…';await new Promise(r=>setTimeout(r,60));await autoRun()}
 $('bar').firstChild.style.width='100%';
 $('load').classList.add('off');
-if(!TEST)setTimeout(()=>{for(const q of TIERS)q.clear??=!q.low&&(clearP==='1'||clearP!=='0'&&(touch?TIERS.indexOf(q)>1:q!==TIERS[0]));const near=TIERS.filter((q,i)=>q.low?QL===TIERS[0]&&step0>5:!q.ultra&&Math.abs(i-tierN())===1),sc=sea.warm(near);for(const m of TRM)sc.add(new THREE.Mesh(tg,m));try{R.setRenderTarget(rt);R.compileAsync(sc,cam).catch(()=>{})}catch(e){}},2500);
-if(TEST){window.T={DU,tune:tuneApply,ami:()=>AM,amR:()=>amR,amS:()=>amS,duoNear,PD,aaSet,hzTop:v=>{hzTop=v},SAV,tuto:()=>[tuN.join('/'),elF,elT],mode:()=>mode,lkv:()=>[lk.yaw,lk.pit],uwK:()=>uwK,OBS,gfS,GF,shoreGo,seaN,HZ,paced,loop,spr:()=>[spK,spA,spD],autoRun,busy:()=>autoBusy,tryUltra,uNo,net,autoGo,aq:()=>[autoQ,autoU,mesE],wld:()=>world,togglePause,scene,mB,pass,rt:()=>rt,SUN,FXV,FU,post,surferO:()=>S,setMap,mapN:()=>mapN,LO,Loot,startBench,setQ,agx:b=>{FU.agx.value=b},ux:()=>ux,probe,frame,setCy:c=>{cy=c},cy:()=>[cy,lit,LC],mF,draw,G:()=>G,W,cam,begin,surf,resize,I,K,setAuto:b=>auto=b,P,setAll,fx,TC,J,A,setLock,setHour,HO,FLASH,strike,setDusk:b=>setHour(b?'dusk':'day'),setFk,setGl,RG,U,reef:()=>reef,isBig,autoUltra,USTEPS,surfAt,goSpot:(i,p)=>goSpot(i,!p),get world(){return world},R,lk,setScale:s=>{scale=s;resize()},pool,gov,setStep,STEPS,sea,TIERS,size:()=>[DW,DH,QL.n,RF]};draw()}else{draw();last=performance.now();requestAnimationFrame(loop)}
+if(!TEST)setTimeout(()=>{for(const q of TIERS)q.clear??=!q.low&&(clearP==='1'||clearP!=='0'&&(thin()?TIERS.indexOf(q)>1:q!==TIERS[0]));const near=TIERS.filter((q,i)=>q.low?QL===TIERS[0]&&step0>5:!q.ultra&&Math.abs(i-tierN())===1),sc=sea.warm(near);for(const m of TRM)sc.add(new THREE.Mesh(tg,m));try{R.setRenderTarget(rt);R.compileAsync(sc,cam).catch(()=>{})}catch(e){}},2500);
+if(TEST){window.T={ecoSet,eco:()=>eco,DU,tune:tuneApply,ami:()=>AM,amR:()=>amR,amS:()=>amS,duoNear,PD,aaSet,hzTop:v=>{hzTop=v},SAV,tuto:()=>[tuN.join('/'),elF,elT],mode:()=>mode,lkv:()=>[lk.yaw,lk.pit],uwK:()=>uwK,OBS,gfS,GF,shoreGo,seaN,HZ,paced,loop,spr:()=>[spK,spA,spD],autoRun,busy:()=>autoBusy,tryUltra,uNo,net,autoGo,aq:()=>[autoQ,autoU,mesE],wld:()=>world,togglePause,scene,mB,pass,rt:()=>rt,SUN,FXV,FU,post,surferO:()=>S,setMap,mapN:()=>mapN,LO,Loot,startBench,setQ,agx:b=>{FU.agx.value=b},ux:()=>ux,probe,frame,setCy:c=>{cy=c},cy:()=>[cy,lit,LC],mF,draw,G:()=>G,W,cam,begin,surf,resize,I,K,setAuto:b=>auto=b,P,setAll,fx,TC,J,A,setLock,setHour,HO,FLASH,strike,setDusk:b=>setHour(b?'dusk':'day'),setFk,setGl,RG,U,reef:()=>reef,isBig,autoUltra,USTEPS,surfAt,goSpot:(i,p)=>goSpot(i,!p),get world(){return world},R,lk,setScale:s=>{scale=s;resize()},pool,gov,setStep,STEPS,sea,TIERS,size:()=>[DW,DH,QL.n,RF]};draw()}else{draw();last=performance.now();requestAnimationFrame(loop)}
 }
 })();
 </script>

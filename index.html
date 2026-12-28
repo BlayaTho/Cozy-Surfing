@@ -148,6 +148,7 @@ body:not(.padseen) .gp{display:none}body.pad .keys.kb,body.pad .keys.tc,body.pad
 @media(max-height:480px) and (max-width:740px){.touch #hint{left:112px;right:128px;bottom:112px!important}.touch[data-ctl=stick] #hint{left:164px}}
 @media(min-width:700px) and (min-height:700px){.touch #hint{left:330px;right:330px;bottom:72px!important;font-size:21px;padding:12px 20px 13px!important}.touch[data-ctl=sides] #hint{left:40px;right:40px;bottom:164px!important}}
 @media(min-width:700px) and (min-height:700px) and (orientation:portrait){.touch #hint{left:40px;right:190px;bottom:196px!important}.touch[data-ctl=stick] #hint{bottom:256px!important}}
+.lang{border-radius:10px;background:#02283a8c;position:absolute;top:calc(10px + var(--st));right:calc(12px + var(--sr));display:flex;z-index:2}.lang button{min-height:44px;padding:0 9px;border:0;background:none;color:inherit;font:15px Barlow,sans-serif;opacity:.65;cursor:pointer}.lang button[aria-pressed=true]{opacity:1;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}@media (orientation:portrait){.lang{position:static;order:9;align-self:flex-start;flex:none;margin-top:10px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud"><div id="warn"></div><div id="amis" hidden></div><div id="bout" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg><span>Bout de la carte</span></div><div id="score"><b class="num">0</b><span>0 m</span></div><div id="mult" class="num"></div><div id="lives"><i></i><i></i><i></i></div><div id="clock" class="num"></div><div id="alt" class="num"></div><div id="ten"><i></i><b></b></div><div id="st"><div id="spd"><b id="spv" class="num">0</b><span>km/h</span><em id="ela" class="kb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M5 19l7-7 7 7"/></svg><u></u></em><i></i></div><div id="pts"><b class="num">0</b><span>pts</span></div></div><div id="bal"><svg viewBox="0 0 120 56"><path d="M14 46A64 64 0 0 1 106 46"/><path class="m" pathLength="100" d="M14 46A64 64 0 0 1 106 46"/></svg><i></i></div><b id="live" class="num" aria-hidden="true"></b><div id="way"><svg class="a" viewBox="0 0 24 24"><path d="M2 19c5 0 6-13 11-13 4 0 5 5 7 10M22 11l-2 6-5-3"/></svg><svg class="b" viewBox="0 0 24 24"><path d="M3 19c7 0 9-4 9-9a5 5 0 1 0-6 5M2 12l3 4 4-3"/></svg><span></span></div><div class="trick" id="trick"></div><div id="hint"></div></div>
@@ -159,7 +160,7 @@ body:not(.padseen) .gp{display:none}body.pad .keys.kb,body.pad .keys.tc,body.pad
 <div id="tp"></div><div id="tab"><span>Comparer</span><button data-s="A">A</button><button data-s="B">B</button></div><div id="tg"></div>
 <div id="tf"><div><input type="text" id="tn" maxlength="24" placeholder="Nom de mon réglage" aria-label="Nom de mon réglage"><button id="tsave">Garder</button></div><button id="tcopy">Copier mes réglages</button><textarea id="ttxt" rows="3" placeholder="Colle ici des réglages" aria-label="Texte des réglages"></textarea><button id="tpaste">Appliquer ce texte</button></div></aside>
 <div id="ib"><button id="cbtn" aria-label="Ouvrir un coffre" title="Ouvrir un coffre" hidden><svg viewBox="0 0 24 24"><path d="M3 10.500V9a4.500 4.500 0 0 1 4.500-4.500h9A4.500 4.500 0 0 1 21 9v1.500M3 10.500h18V19H3zM10 9.500h4V14h-4zM12 11.500v.6"/></svg><b>Coffre prêt<span class="kb"> (B)</span></b></button><button id="pau" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
-<section class="scr" id="menu"><h1>Surfing Cosy</h1>
+<section class="scr" id="menu"><div class="lang" role="group" aria-label="Langue"><button data-lg="fr" lang="fr" aria-pressed="true">Français</button><button data-lg="en" lang="en" aria-pressed="false">English</button></div><h1>Surfing Cosy</h1>
 <p>Les commandes s'affichent pendant que tu joues.</p>
 <div id="soft" role="status" hidden><p><b>Ton navigateur n’utilise pas ta carte graphique.</b> Le jeu sera lent. Chrome ou Edge : Paramètres, Système, active l’accélération graphique, puis relance. Firefox : Paramètres, Général, Performances.</p><button type="button" id="softx" aria-label="Fermer">Compris</button></div>
 <div id="dest" class="wsel" role="group" aria-label="Destination de la Balade"><span>Destination</span><button data-w="iles">Archipel</button><button data-w="miami">Miami Beach</button><button data-w="prov">La Provence</button><button data-w="bret">Côte sauvage</button><button data-w="anta">Antarctique</button></div><div class="pick"><button class="card" id="gof"><b>Balade</b><span>Sans chrono ni score. Va où tu veux et profite des vagues.</span></button></div><div class="two"><button id="lmb" class="lbtn"><svg viewBox="0 0 24 24"><path d="M3 10.500V9a4.500 4.500 0 0 1 4.500-4.500h9A4.500 4.500 0 0 1 21 9v1.500M3 10.500h18V19H3zM10 9.500h4V14h-4zM12 11.500v.6"/></svg><span>Coffres</span><em data-ln hidden></em></button><button data-duo class="lbtn"><svg viewBox="0 0 24 24"><path d="M9 11.500a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400zM3 19c.4-3.200 2.800-5 6-5s5.600 1.800 6 5M16 5.500a3 3 0 0 1 0 5.700M17.500 14.300c2 .6 3.200 2.200 3.500 4.700"/></svg><span>Jouer à plusieurs</span></button><button class="lbtn" data-fs hidden><svg viewBox="0 0 24 24"><path/></svg><span></span></button></div><div id="liens"><button class="slink" data-sav>Exporter ou charger ma partie</button><button class="slink" id="bob" aria-expanded="false" aria-controls="bonus">Modes bonus</button></div>
@@ -169,6 +170,7 @@ body:not(.padseen) .gp{display:none}body.pad .keys.kb,body.pad .keys.tc,body.pad
 <div id="pb"><div class="two"><button id="lpb" class="lbtn"><svg viewBox="0 0 24 24"><path d="M3 10.500V9a4.500 4.500 0 0 1 4.500-4.500h9A4.500 4.500 0 0 1 21 9v1.500M3 10.500h18V19H3zM10 9.500h4V14h-4zM12 11.500v.6"/></svg><span>Coffres</span><em data-ln hidden></em></button><button data-duo class="lbtn"><svg viewBox="0 0 24 24"><path d="M9 11.500a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400zM3 19c.4-3.200 2.800-5 6-5s5.600 1.800 6 5M16 5.500a3 3 0 0 1 0 5.700M17.500 14.300c2 .6 3.200 2.200 3.500 4.700"/></svg><span>Jouer à plusieurs</span></button><button class="lbtn" data-fs hidden><svg viewBox="0 0 24 24"><path/></svg><span></span></button></div><div class="pgo"><button id="mbtn" class="fr">Carte</button><button id="tbtn" class="fr">Réglages</button><button id="quit">Recommencer</button><button id="pm">Accueil</button></div>
 <div class="opt fr" id="hours"><span>Moment</span><div><button data-h="cycle">Cycle</button><button data-h="day">Jour</button><button data-h="dusk">Couchant</button><button data-h="night">Nuit</button><button data-h="storm">Tempête</button></div></div>
 <div id="gl" class="opt fr"><span>Planche</span><div><button data-g="0">Surf</button><button data-g="1">Kitesurf</button><button data-g="2">Planche à voile</button></div></div>
+<div class="opt"><span>Langue</span><div><button data-lg="fr" lang="fr" aria-pressed="true">Français</button><button data-lg="en" lang="en" aria-pressed="false">English</button></div></div>
 <div class="opt"><span>Audio</span><div><button id="snd" aria-pressed="true">Sons</button><button id="mus" class="fr" aria-pressed="true">Musique</button></div></div>
 <details><summary>Image et commandes</summary><div id="qual" class="opt" role="group" aria-label="Qualité d'image"><span>Image</span><div><button data-q="auto">Auto</button><button data-q="0">Fluide</button><button data-q="1">Équilibrée</button><button data-q="2">Belle</button><button data-q="3">Ultra</button></div></div><p id="qinfo"></p><p id="gpus" hidden><b>Ton navigateur n’utilise pas ta carte graphique.</b> Le jeu sera lent. Chrome ou Edge : Paramètres, Système, active l’accélération graphique, puis relance. Firefox : Paramètres, Général, Performances.</p><p id="gpui" hidden><b></b>Si ton PC a une vraie carte graphique, ouvre les Paramètres Windows, puis Système, Affichage, Graphiques. Choisis l’application où tu joues, mets Performances élevées et relance-la.</p>
 <div id="cols" class="opt"><span>Couleurs</span><div><button data-k="agx">AgX</button><button data-k="vif">D’origine</button></div></div>
@@ -205,6 +207,873 @@ body:not(.padseen) .gp{display:none}body.pad .keys.kb,body.pad .keys.tc,body.pad
 <section class="scr" id="end"><h2 id="endt">Session terminée</h2><div class="stats" id="stats"></div><div class="row"><button class="btn" id="again">Repartir au large</button><button class="btn alt" id="em">Accueil</button></div></section>
 <div id="load"><h1>Surfing Cosy</h1><p id="lt" style="margin-top:12px">La houle arrive…</p><div id="bar"><i></i></div></div>
 <script>{const w=console.warn;console.warn=(...a)=>/build\/three/.test(a[0])||w.apply(console,a);addEventListener("load",()=>{console.warn=w})}</script>
+<script>// Français ou anglais. Le jeu écrit toujours en français ; en anglais, chaque texte est traduit au moment où il entre dans la page (LG).
+// En français, rien ne tourne. Nouveau texte dans le jeu : ajouter sa ligne « français|anglais » ici, sinon il reste en français. Contrôle : bake/lang.py.
+// Une phrase composée (nombre, nom d'un ami…) va dans RULES. Les noms des joueurs ne sont jamais traduits (SKIP).
+const LG=(()=>{
+const TXT=`
+Bout de la carte|Edge of the map
+Archipel|The Islands
+la Provence|Provence
+la Côte sauvage|the Wild Coast
+l’archipel|the islands
+l’Antarctique|Antarctica
+La Provence|Provence
+La Côte sauvage|The Wild Coast
+Côte sauvage|Wild Coast
+Antarctique|Antarctica
+Miami Beach|Miami Beach
+Carte|Map
+carte|map
+Revenir à l'eau|Back to the water
+Élan|Boost
+Saut|Jump
+Barre|Bar
+Loop|Loop
+Salto|Flip
+Planer|Glide
+Trick|Trick
+Figures|Tricks
+Un pied|One foot
+Réglages|Settings
+Réglages des sensations|Feel settings
+Fermer|Close
+Fais un saut pour voir ses mesures ici.|Do a jump to see its stats here.
+Réglages modifiés : tes points ne comptent plus pour les coffres. Choisis « Expérience originale » pour en regagner. La caméra et les effets restent libres.|Settings changed: your points no longer count towards chests. Pick “Original experience” to earn them again. Camera and effects stay free to tweak.
+Comparer|Compare
+Nom de mon réglage|Name of my setup
+Garder|Save
+Copier mes réglages|Copy my settings
+Colle ici des réglages|Paste settings here
+Texte des réglages|Settings text
+Appliquer ce texte|Apply this text
+Ouvrir un coffre|Open a chest
+Coffre prêt|Chest ready
+Les commandes s'affichent pendant que tu joues.|Controls show up while you play.
+Ton navigateur n’utilise pas ta carte graphique.|Your browser isn’t using your graphics card.
+Le jeu sera lent. Chrome ou Edge : Paramètres, Système, active l’accélération graphique, puis relance. Firefox : Paramètres, Général, Performances.|The game will be slow. Chrome or Edge: Settings, System, turn on graphics acceleration, then relaunch. Firefox: Settings, General, Performance.
+Compris|Got it
+Destination de la Balade|Free ride destination
+Destination|Destination
+Balade|Free ride
+Sans chrono ni score. Va où tu veux et profite des vagues.|No timer, no score. Go anywhere and enjoy the waves.
+Coffres|Chests
+Jouer à plusieurs|Play together
+Exporter ou charger ma partie|Export or load my game
+Modes bonus|Bonus modes
+Défi surf|Surf challenge
+Une vague sans fin, trois chutes|One endless wave, three falls
+Trois minutes de vent fort|Three minutes of strong wind
+Pause|Pause
+pause|pause
+Reprendre|Resume
+Recommencer|Restart
+Accueil|Home
+Moment|Time of day
+Cycle|Cycle
+Jour|Day
+Couchant|Sunset
+Nuit|Night
+Tempête|Storm
+tempête|storm
+Planche|Board
+Kitesurf|Kitesurf
+kitesurf|kitesurf
+Planche à voile|Windsurf
+Sons|Sounds
+Musique|Music
+musique|music
+Image et commandes|Graphics and controls
+Qualité d'image|Graphics quality
+Image|Graphics
+Fluide|Smooth
+Équilibrée|Balanced
+Belle|High
+Mini|Mini
+Si ton PC a une vraie carte graphique, ouvre les Paramètres Windows, puis Système, Affichage, Graphiques. Choisis l’application où tu joues, mets Performances élevées et relance-la.|If your PC has a dedicated graphics card, open Windows Settings, then System, Display, Graphics. Pick the app you play in, set it to High performance and relaunch it.
+Couleurs|Colours
+D’origine|Original
+Flou de mouvement|Motion blur
+Grain|Grain
+Cadence|Frame rate
+60 images/s|60 fps
+Maximum|Maximum
+La qualité Auto s’adapte à ce choix.|Auto quality adapts to this choice.
+Fond marin|Sea floor
+Toujours|Always
+Jamais|Never
+Commandes|Controls
+Flèches|Arrows
+Deux pouces|Two thumbs
+Bords|Edges
+Larges|Wide
+Aucun|None
+Mesurer|Measure
+Test de performance, 50 secondes|Performance test, 50 seconds
+Comparer les 4 cartes, 40 secondes|Compare the 4 maps, 40 seconds
+Comment jouer|How to play
+Manette|Controller
+(DualSense ; Xbox entre parenthèses)|(DualSense; Xbox in brackets)
+Joystick gauche|Left stick
+tourner ; en l'air, vrilles et saltos|steer; in the air, spins and flips
+(RT) élan,|(RT) boost,
+(LT) freiner|(LT) brake
+(A) maintenir puis relâcher pour sauter ; en l'air, maintenir pour un salto|(A) hold then release to jump; in the air, hold to flip
+(X) ou|(X) or
+trick : couché sur l'eau, figures en l'air|trick: lie down on the water, tricks in the air
+Joystick droit|Right stick
+regarder,|look around,
+recentrer|recentre
+fixer l'élan|lock boost
+(Y) carte|(Y) map
+Vue|View
+(Vue) coffres et collection|(View) chests and collection
+Croix|D-pad
+haut : surf, kite ou voile ; bas : cacher l'affichage|up: surf, kite or windsurf; down: hide the display
+(Menu) pause|(Menu) pause
+(B) retour dans les menus|(B) back in menus
+direction, vrilles en l'air|steer, spins in the air
+Maj ou ↑|Shift or ↑
+Maj|Shift
+ou|or
+vitesse, saltos en l'air|speed, flips in the air
+Espace|Space
+saut, grab|jump, grab
+son|sound
+direction, puis vrilles et saltos en l'air|steer, then spins and flips in the air
+maintenir pour charger, grab en l'air|hold to charge, grab in the air
+remonter au vent, abattre ; vrilles en l'air|head upwind, bear away; spins in the air
+plonger l'aile pour accélérer,|dive the kite to speed up,
+freiner ; rolls en l'air|brake; rolls in the air
+maintenir pour border, relâcher pour décoller ; en l'air, tirer la barre pour planer|hold to edge, release to take off; in the air, pull the bar to glide
+Ctrl ou E|Ctrl or E
+kite loop|kite loop
+direction, puis vrilles et rolls en l'air|steer, then spins and rolls in the air
+maintenir pour border, relâcher pour décoller ; en l'air, maintenir pour planer|hold to edge, release to take off; in the air, hold to glide
+kite loop en l'air|kite loop in the air
+tourner|steer
+accélérer|speed up
+ralentir et s'arrêter|slow down and stop
+se coucher sur l'eau ; en l'air, figures|lie down on the water; in the air, tricks
+maintenir puis relâcher pour sauter ; en l'air, maintenir pour un salto arrière|hold then release to jump; in the air, hold to backflip
+enchaîne sans pause ni erreur : la barre sous la vitesse s'illumine et la vitesse maximale s'ouvre|chain moves without pausing or slipping: the bar under your speed lights up and top speed unlocks
+Souris|Mouse
+glisser pour regarder autour|drag to look around
+cacher l'affichage|hide the display
+réglages des sensations|feel settings
+‹ › diriger, les deux ensemble pour freiner|‹ › steer, both together to brake
+tenir à gauche ou à droite, les deux pour charger un saut, glisser vers le haut pour l'élan, vers le bas pour l'arrêter|hold left or right, both to charge a jump, swipe up to boost, swipe down to stop it
+un appui l'active, un autre l'arrête ; en l'air, garder le doigt dessus pour un salto avant|tap to start it, tap again to stop; in the air, keep your finger on it to frontflip
+maintenir, relâcher juste avant la crête ; en l'air, maintenir pour un salto|hold, release just before the crest; in the air, hold to flip
+Plein écran sur iPhone|Full screen on iPhone
+L’iPhone ne permet pas aux jeux web de cacher la barre du navigateur. Ajoute le jeu à ton écran d’accueil : il s’ouvrira sans barre, comme une application.|iPhone doesn’t let web games hide the browser bar. Add the game to your Home Screen and it will open without it, like an app.
+Touche Partager dans Safari (un carré avec une flèche vers le haut).|Tap Share in Safari (a square with an arrow pointing up).
+Choisis « Sur l’écran d’accueil », puis Ajouter.|Choose “Add to Home Screen”, then Add.
+Lance Surfing Cosy depuis sa nouvelle icône.|Launch Surfing Cosy from its new icon.
+L’icône peut démarrer une partie neuve. Si tu as déjà des planches, exporte ta partie avant, puis charge-la depuis l’icône.|The icon may start a fresh game. If you already have boards, export your game first, then load it from the icon.
+Exporter ma partie|Export my game
+Sauvegarde|Save data
+Tout est gardé tout seul dans ce navigateur. Pour continuer sur un autre appareil, emporte ta partie : planches, points, records et réglages.|Everything is saved automatically in this browser. To carry on with another device, take your game with you: boards, points, records and settings.
+Enregistrer un fichier|Save a file
+Charger un fichier|Load a file
+Ici, le navigateur ne permet pas d’enregistrer un fichier : copie le code et colle-le sur l’autre appareil.|The browser won’t let us save a file here: copy the code and paste it on the other device.
+Ou avec un code|Or with a code
+Copier mon code|Copy my code
+Colle ici le code de l’autre appareil|Paste the other device’s code here
+Code de sauvegarde|Save code
+Charger ce code|Load this code
+Charger ne fait perdre aucune planche : les deux collections sont réunies, avec le plus grand total de points et les meilleurs records. Les réglages deviennent ceux de la sauvegarde.|Loading never loses a board: both collections are merged, keeping the higher points total and the best records. Settings switch to those in the save.
+Jusqu’à huit surfeurs sur les mêmes vagues. Chacun gagne ses points et ses coffres.|Up to eight surfers on the same waves. Everyone earns their own points and chests.
+Ton nom|Your name
+Tu invites|You’re inviting
+Créer une partie|Create a game
+Un ami t’a donné un code|A friend gave you a code
+Code de ton ami|Your friend’s code
+Rejoindre|Join
+Donne ce code à tes amis :|Give your friends this code:
+Vous surfez ensemble. Code de la partie :|You’re surfing together. Game code:
+Code de la partie :|Game code:
+Envoyer l’invitation|Send the invite
+Annuler|Cancel
+Quitter la partie|Leave the game
+Copier le journal de connexion|Copy the connection log
+Celui qui invite choisit la carte, le moment et les réglages. S’il part, un autre prend le relais. Les jeux se connectent directement : joue avec des gens que tu connais.|The host picks the map, time of day and settings. If they leave, someone else takes over. Games connect directly to each other, so play with people you know.
+Préparation|Getting ready
+Garde le jeu à l’écran, sans rien toucher.|Keep the game on screen and don’t touch anything.
+Résultat|Result
+Résultat du test|Test result
+Copie ce texte et envoie-le à Claude.|Copy this text to share your result.
+Copier le résultat|Copy the result
+Coffres, planches, tenues et chapeaux|Chests, boards, outfits and hats
+Équiper|Equip
+Équipée|Equipped
+Encore un|Another one
+Voir ma collection|See my collection
+Retour|Back
+Ici, ce navigateur ne garde pas ta partie : tes planches, tenues et chapeaux disparaîtront en fermant la page. Copie ton code pour les retrouver.|This browser isn’t saving your game here: your boards, outfits and hats will be gone when you close the page. Copy your code to get them back.
+Mes planches|My boards
+Mes tenues|My outfits
+Mes chapeaux|My hats
+Tenues à trouver|Outfits to find
+Chapeaux à trouver|Hats to find
+Planches à trouver|Boards to find
+Couleurs à trouver|Colours to find
+Chances et règles|Odds and rules
+Chaque point gagné en jouant compte. Les premiers coffres sont moins chers, puis ils coûtent tous 80 000 points. En couleur, en argent, en or ou en diamant, le coffre donne une planche ou un chapeau, une chance sur deux. Un objet en or ou en diamant est garanti au plus tard au 25e coffre sans en trouver. Tant qu’il reste quelque chose à trouver dans une rareté, tu n’as pas de doublon. Ensuite, un doublon te rend des points. Tu peux garder 20 coffres non ouverts : au-delà, ouvre-en un pour gagner à nouveau des points.|Every point you earn counts. The first chests are cheaper, then they all cost 80,000 points. For colour, silver, gold and diamond, the chest holds a board or a hat, with even odds. A gold or diamond item is guaranteed by the 25th chest without one. As long as there’s something left to find in a rarity, you won’t get duplicates. After that, a duplicate gives you points back. You can keep 20 unopened chests: beyond that, open one to start earning points again.
+Session terminée|Session over
+Repartir au large|Paddle back out
+La houle arrive…|Swell on its way…
+Le chargement a échoué. Recharge la page pour réessayer.|Loading failed. Reload the page to try again.
+Ce navigateur n'affiche pas la 3D (WebGL 2). Essaie avec une version récente de Chrome, Safari, Edge ou Firefox. Sur ordinateur, vérifie aussi que l’accélération graphique est activée dans les paramètres du navigateur, partie Système.|This browser can’t display 3D (WebGL 2). Try a recent version of Chrome, Safari, Edge or Firefox. On a computer, also check that graphics acceleration is turned on in the browser’s System settings.
+Préparation de l’océan…|Preparing the ocean…
+Réglage de l’image pour ton appareil…|Tuning the graphics for your device…
+Test de ton appareil…|Testing your device…
+La carte n’a pas pu charger|The map couldn’t load
+Réessaie dans un instant|Try again in a moment
+Langue|Language
+Plein écran|Full screen
+Quitter le plein écran|Exit full screen
+icône|icon
+allongée|extended
+Élan activé|Boost on
+Glisse vers le bas pour l’arrêter|Swipe down to stop it
+Un appui pour l’arrêter|Tap to stop it
+Activé|On
+Parfait|Perfect
+À l’eau|Get in
+Les pieds dans le sable|Feet in the sand
+Balade-toi, ou repars à l’eau|Wander around, or head back in
+Bien parti|Nice take-off
+La vague te porte|The wave’s got you
+Pile dessus|Right on it
+Bien vu|Nice timing
+En plein flow|In the flow
+Vitesse maximale ouverte|Top speed unlocked
+Empannage|Gybe
+Virement|Tack
+Tube|Barrel
+Happé par la paroi|Sucked up the face
+Fauché par la lèvre|Clipped by the lip
+Saut pour te relever|Jump to get back up
+Espace pour te relever|Space to get back up
+Sous l’eau|Underwater
+Saut ou Élan pour te relever|Jump or Boost to get back up
+Espace ou ↑ pour te relever|Space or ↑ to get back up
+Percée|Punched through
+Belle ligne|Clean line
+Lâche avant de toucher l’eau|Let go before you touch the water
+tenu|held
+Salto raté|Missed flip
+Lâché trop tard|Released too late
+Pas fini à temps|Not finished in time
+salto avant|frontflip
+salto arrière|backflip
+Planche de travers|Board sideways
+dans la courbe|in the pocket
+grand envol|big air
+Grand envol|Big air
+Envol|Air
+saut|jump
+in extremis|just in time
+enchaînement|combo
+Z|W
+Choisis un coin|Pick a spot
+Touche F : l’élan reste enclenché tout seul|Press F: boost stays on by itself
+Tiens à gauche ou à droite pour diriger, tu avances tout seul|Hold left or right to steer, you move on your own
+Glisse un pouce vers le haut pour activer l’élan, vers le bas pour l’arrêter|Swipe a thumb up to boost, down to stop
+Descends la pente et enchaîne les virages pour accélérer|Drop down the face and link turns to speed up
+Vite et bien de face, tu passes par-dessus la vague. En diagonale, tu retombes dedans|Fast and head-on, you fly over the wave. At an angle, you land back in it
+Les deux côtés : un saut. En l’air : un salto, lâche pour te poser à plat|Both sides: jump. In the air: flip, let go to land flat
+Glisse en haut de l’écran pour regarder. Les commandes se changent dans Pause|Swipe at the top of the screen to look around. Change controls in Pause
+Joystick pour diriger, vers le haut pour l’élan|Joystick to steer, push up to boost
+Descends la pente pour prendre de la vitesse|Drop down the face to pick up speed
+Enchaîne les virages pour accélérer|Link your turns to speed up
+En l’air, maintiens Salto, relâche pour te poser à plat|In the air, hold Flip, release to land flat
+Les commandes se changent dans Pause|Change controls in Pause
+L’aile te tire : dirige-toi où tu veux|The kite pulls you: go wherever you like
+Tape Élan pour plonger l’aile et foncer, encore une fois pour l’arrêter|Tap Boost to dive the kite and charge, tap again to stop
+Maintiens Saut puis relâche : l’aile t’arrache de l’eau|Hold Jump then release: the kite rips you off the water
+En l’air, maintiens Planer pour voler longtemps|In the air, hold Glide to stay up longer
+En l’air, garde le doigt sur Élan pour un salto|In the air, keep your finger on Boost to flip
+Maj ou ↑ plonge l’aile et te fait foncer|Shift or ↑ dives the kite and sends you charging
+Maintiens Espace puis relâche : l’aile t’arrache de l’eau|Hold Space then release: the kite rips you off the water
+En l’air, maintiens Espace pour voler longtemps|In the air, hold Space to stay up longer
+↑ ou ↓ en l’air pour un salto|↑ or ↓ in the air to flip
+K pour revenir au surf|K to go back to surfing
+Dirige-toi où tu veux, la voile change de bord toute seule|Go wherever you like, the sail switches sides by itself
+Le vent vient du large : longe les vagues pour aller vite|The wind blows in from the sea: ride along the waves to go fast
+Tape Élan pour border la voile et partir au planing|Tap Boost to sheet in and start planing
+Maintiens Saut puis relâche : un saut, plus haut avec de la vitesse|Hold Jump then release: the faster you go, the higher you jump
+En l’air, maintiens Salto pour un looping, relâche pour te poser à plat|In the air, hold Flip to loop, release to land flat
+← → pour diriger, la voile change de bord toute seule|← → to steer, the sail switches sides by itself
+Maj ou ↑ borde la voile et te fait partir au planing|Shift or ↑ sheets in and gets you planing
+Maintiens Espace puis relâche : un saut, plus haut avec de la vitesse|Hold Space then release: the faster you go, the higher you jump
+En l’air, maintiens Espace pour un looping, relâche pour te poser à plat|In the air, hold Space to loop, release to land flat
+K pour changer de planche|K to change board
+‹ › pour diriger, tu avances tout seul|‹ › to steer, you move on your own
+Tape Élan pour foncer, encore une fois pour l’arrêter|Tap Boost to charge, tap again to stop
+Glisse au milieu de l’écran pour regarder. Les commandes se changent dans Pause|Swipe mid-screen to look around. Change controls in Pause
+← → pour glisser où tu veux|← → to glide wherever you like
+Enchaîne les virages : chaque relance te fait accélérer|Link your turns: each one gives you speed
+En l’air, maintiens Espace pour un salto, relâche pour te poser à plat|In the air, hold Space to flip, release to land flat
+F pour fixer l’élan, T pour les réglages, C pour la carte, H pour cacher l’affichage|F to lock boost, T for settings, C for the map, H to hide the display
+Élan fixé|Boost locked
+Élan libre|Boost unlocked
+F pour le relâcher|F to release it
+↑ pour accélérer|↑ to speed up
+Coffres en pause|Chests paused
+Réglages modifiés|Settings changed
+Coffres de retour|Chests are back
+Tes points comptent à nouveau|Your points count again
+Par-dessus|Over the top
+Dans la vague|Back in the wave
+Petite vague : tape Saut pile sur la crête|Small wave: tap Jump right on the crest
+Petite vague : tape Espace pile sur la crête|Small wave: tap Space right on the crest
+Tape Saut pour te relever|Tap Jump to get back up
+Dirige-toi sur le sable, tape Saut pour repartir à l’eau|Walk around on the sand, tap Jump to head back in
+Flèches pour marcher, Espace pour repartir à l’eau|Arrows to walk, Space to head back in
+Tape Élan pour ramer fort, puis Saut quand la vague te soulève|Tap Boost to paddle hard, then Jump when the wave lifts you
+Maintiens Maj pour ramer fort, tape Espace quand la vague te soulève|Hold Shift to paddle hard, tap Space when the wave lifts you
+Maintiens Trick en l’air pour une figure, lâche avant de toucher l’eau|Hold Trick in the air for a trick, let go before you touch the water
+Maintiens Ctrl ou E en l’air pour une figure, lâche avant de toucher l’eau|Hold Ctrl or E in the air for a trick, let go before you touch the water
+Monte doucement en longeant la vague pour grinder la crête|Ease up along the wave to grind the crest
+Pendant le grind, redresse la planche, et saute pour sortir. Trick : sur un pied, plus risqué|While grinding, keep the board level, and jump to get off. Trick: one foot, riskier
+Pendant le grind, redresse la planche avec les flèches, et saute pour sortir. Ctrl ou E : sur un pied, plus risqué|While grinding, keep the board level with the arrows, and jump to get off. Ctrl or E: one foot, riskier
+Pop parfait|Perfect pop
+Trop violent|Too hard
+Réception ratée|Missed landing
+Tire la barre avant de poser|Pull the bar before landing
+Avalé par l'écume|Swallowed by the foam
+Écrasé par la lèvre|Crushed by the lip
+Pousse le joystick à gauche pour monter vers la vague|Push the joystick left to climb the wave
+Arrivé sur la crête, continue tout droit : tu décolles|Once on the crest, keep going straight: you take off
+En l'air, joystick à gauche ou à droite pour vriller|In the air, joystick left or right to spin
+La lèvre va retomber : reste bas et file dans le tube|The lip is about to throw: stay low and race through the barrel
+← pour monter vers la vague, → pour redescendre|← to climb the wave, → to drop back down
+Fonce vers la crête : tu décolles tout seul|Charge at the crest: you take off by yourself
+En l'air : ← → pour vriller, ↑ ↓ pour les saltos, Espace pour attraper la planche|In the air: ← → to spin, ↑ ↓ to flip, Space to grab the board
+Maintiens Barre : tu bordes et la tension monte dans les lignes|Hold Bar: you edge and tension builds in the lines
+Relâche dans la zone claire : l'aile t'arrache de l'eau|Release in the bright zone: the kite rips you off the water
+Joystick pour les vrilles et les rolls, Barre pour planer|Joystick for spins and rolls, Bar to glide
+Bouton Loop : l'aile fait un tour et t'emmène|Loop button: the kite spins round and takes you with it
+Maintiens Barre pour amortir la réception|Hold Bar to soften the landing
+Maintiens Espace : tu bordes et la tension monte dans les lignes|Hold Space: you edge and tension builds in the lines
+← → pour vriller, ↑ ↓ pour les rolls, Espace pour tirer la barre et planer|← → to spin, ↑ ↓ to roll, Space to pull the bar and glide
+E pour un kite loop : l'aile fait un tour et t'emmène|E for a kite loop: the kite spins round and takes you with it
+Tire la barre (Espace) pour amortir la réception|Pull the bar (Space) to soften the landing
+Clique une fois|Click once
+le navigateur attend ça pour activer le son|the browser needs it to turn the sound on
+Coffre gagné|Chest earned
+Touche le coffre en haut de l’écran|Tap the chest at the top of the screen
+B pour l’ouvrir|B to open it
+Nouveau record|New record
+saut le plus haut|highest jump
+vol le plus long|longest flight
+sauts posés|jumps landed
+envols posés|airs landed
+au-dessus de la crête|above the crest
+dans le tube|in the barrel
+points|points
+Il est trop loin de l’eau|They’re too far from the water
+On ne sait pas encore où il est|We don’t know where they are yet
+À plusieurs|Together
+Tu continues en solo|You carry on solo
+fichier unique|single file
+en ligne|online
+dans une autre page|inside another page
+plein écran|full screen
+Le test a été interrompu. Garde le jeu à l’écran jusqu’au bout, puis recommence.|The test was interrupted. Keep the game on screen until the end, then start again.
+Copié|Copied
+Sélectionné, copie-le|Selected, now copy it
+Remettre la valeur d’origine|Restore the original value
+Réglages de l’hôte|Host’s settings
+C’est lui qui choisit la mer et la glisse|The host picks the sea and the feel
+Appliqué|Applied
+Texte non reconnu|Text not recognised
+Coupé (allégé)|Off (light mode)
+Espace : maintenir, relâcher, puis tenir pour planer|Space: hold, release, then hold to glide
+Maj pour border la voile, Espace pour sauter|Shift to sheet in, Space to jump
+Couleur|Colour
+Classique|Classic
+Argent|Silver
+Or|Gold
+Diamant|Diamond
+Tenue|Outfit
+Sans chapeau|No hat
+Cheveux au vent|Hair in the wind
+Un coffre est prêt|A chest is ready
+Rétro|Retro
+À trouver|To find
+Rétro, planche d’origine|Retro, original board
+Tenue à trouver|Outfit to find
+Chapeau à trouver|Hat to find
+Planche à trouver|Board to find
+Ta planche d’origine|Your original board
+23 chances sur 100 par coffre|23% chance per chest
+Quatre couleurs, argent, or et diamant|Four colours, silver, gold and diamond
+pas encore trouvé|not found yet
+pas encore trouvée|not found yet
+nouvelle tenue|new outfit
+Nouveau chapeau|New hat
+nouveau chapeau|new hat
+nouvelle planche|new board
+Nouvelle planche|New board
+Une teinte|Single hue
+Fierté gay|Gay pride
+Fierté bi|Bi pride
+Arc-en-ciel|Rainbow
+Éclair|Lightning
+Flamme|Flame
+France|France
+Dauphin|Dolphin
+Tortue|Turtle
+Bouée crocodile|Crocodile float
+Luge de Noël|Christmas sled
+Balai de sorcière|Witch’s broom
+Baguette|Baguette
+Saucisse|Sausage
+Cigale|Cicada
+Manchot|Penguin
+Banane|Banana
+Bâtonnet glacé|Ice lolly
+Tigre|Tiger
+Galaxie|Galaxy
+Bois ancien|Old wood
+Encre et écume|Ink and foam
+Années 80|The 80s
+Néon|Neon
+Aurore australe|Southern lights
+Vague géante|Giant wave
+Corail|Coral
+Mangue|Mango
+Soleil|Sun
+Citron vert|Lime
+Palme|Palm
+Menthe|Mint
+Lagon|Lagoon
+Ciel|Sky
+Océan|Ocean
+Violette|Violet
+Rose bonbon|Candy pink
+Noir et blanc|Black and white
+Sans teinte|No hue
+Corail et lagon|Coral and lagoon
+Complémentaires|Complementary
+Bleu et orange|Blue and orange
+Violette et citron|Violet and lemon
+Rose et menthe|Pink and mint
+Coucher de soleil|Setting sun
+Analogues|Analogous
+Récif|Reef
+Jardin|Garden
+Crépuscule|Dusk
+Sorbet|Sherbet
+Triade|Triadic
+Carnaval|Carnival
+Perroquet|Parrot
+Complémentaires divisées|Split complementary
+Cerise|Cherry
+Lavande|Lavender
+Flamant et lagon|Flamingo and lagoon
+Sous-bois|Undergrowth
+Confettis|Confetti
+Quatre teintes|Four hues
+Casquette|Cap
+Marine|Navy
+Moutarde|Mustard
+Casquette à l’envers|Backwards cap
+Bleu ciel|Sky blue
+Noir|Black
+Rouge|Red
+Vert|Green
+Bob|Bucket hat
+Sable|Sand
+Citron|Lemon
+Jean|Denim
+Rose|Pink
+Lunettes de soleil|Sunglasses
+Écaille|Tortoiseshell
+Blanc|White
+Chapeau de paille|Straw hat
+Ruban marine|Navy ribbon
+Ruban rouge|Red ribbon
+Ruban vert|Green ribbon
+Ruban noir|Black ribbon
+Béret|Beret
+Chapeau conique|Conical hat
+Bambou|Bamboo
+Rouge laqué|Lacquer red
+Indigo|Indigo
+Thé vert|Green tea
+Bonnet à pompon|Bobble hat
+Pétrole|Teal
+Crème|Cream
+Gris chiné|Heather grey
+Bonnet de lutin|Elf hat
+Bleu glacé|Ice blue
+Rayé|Striped
+Tricorne|Tricorn
+Bordeaux|Burgundy
+Cuir|Leather
+Maillot|Swimsuit
+Ta tenue de départ|Your starting outfit
+Lycra|Rash guard
+Bleu et corail|Blue and coral
+Vintage|Vintage
+Crème, orange et marine|Cream, orange and navy
+Combinaison|Wetsuit
+Bleu nuit et corail|Midnight blue and coral
+Hawaï|Hawaii
+Turquoise et sable|Turquoise and sand
+Marinière|Sailor stripes
+Crème, marine et rouge|Cream, navy and red
+Du jaune au violet|From yellow to violet
+Pastèque|Watermelon
+Rose et vert|Pink and green
+Sauveteur|Lifeguard
+Jaune et rouge|Yellow and red
+Estampe|Woodblock print
+Indigo et écume|Indigo and foam
+Tenue de soirée polaire|Polar evening wear
+Orange et noir|Orange and black
+Rose, turquoise et jaune|Pink, turquoise and yellow
+Pull de Noël|Christmas jumper
+Rouge, crème et sapin|Red, cream and pine
+La Passe|The Pass
+Longue vague devant la grande île|Long wave off the main island
+Les Palmiers|The Palms
+Vague douce au bord de l’îlot de sable|Gentle wave beside the sandy islet
+L’Île verte|Green Island
+Creuse et rapide|Hollow and fast
+La Géante|The Giant
+En pleine mer, plus de 12 mètres|Open sea, over 12 metres
+Le Volcan|The Volcano
+Puissante, au pied du cratère|Powerful, at the foot of the crater
+La Crique|The Cove
+Au calme, à l’ouest|Calm waters, out west
+Le Lagon|The Lagoon
+Eau plate et turquoise|Flat turquoise water
+L’Atoll|The Atoll
+Eau plate, un îlot de sable et ses palmiers|Flat water, a sandy islet and its palm trees
+Devant les façades Art déco|Facing the Art Deco buildings
+Puissante, à l’entrée de la passe|Powerful, at the mouth of the inlet
+La Jetée|The Pier
+Vague douce au large du ponton de bois|Gentle wave off the wooden pier
+Le Grand Large|The Open Sea
+Le Phare|The Lighthouse
+Au bout de Key Biscayne|At the tip of Key Biscayne
+Creuse et rapide, devant les tours|Hollow and fast, facing the towers
+La Baie|The Bay
+Eau plate, face au centre-ville|Flat water, facing downtown
+Eau calme, face à Key Biscayne|Calm water, facing Key Biscayne
+La Plage|The Beach
+Vague douce devant le village, fin à pied sur le sable|Gentle wave off the village, walk out on the sand
+Le Banc|The Sandbar
+Creuse, des tubes sur fond clair|Hollow, barrels over pale sand
+La Calanque|The Calanque
+Au fond de la gorge, entre deux murailles blanches|Deep in the gorge, between two white walls
+Le Cap ocre|Ochre Cape
+Longue ligne sous la falaise de terre cuite|Long line below the terracotta cliff
+Le Large|Offshore
+En pleine mer, le massif blanc à l’horizon|Open sea, white mountains on the horizon
+Coup de mistral|Mistral Blow
+Au large, plus de 12 mètres|Offshore, over 12 metres
+Le Village|The Village
+Eau calme, façades colorées et clocher|Calm water, colourful houses and a bell tower
+Vague douce, fin à pied au pied des dunes|Gentle wave, walk out at the foot of the dunes
+Creuse, des tubes sur le sable|Hollow, barrels over sand
+L’Arche|The Arch
+Puissante, face à la grande arche de craie|Powerful, facing the great chalk arch
+Les Falaises|The Cliffs
+Longue ligne devant la muraille blanche|Long line along the white wall
+En pleine mer, la côte à l’horizon|Open sea, the coast on the horizon
+Eau calme, clocher et maisons blanches|Calm water, a bell tower and white houses
+La Banquise|The Ice Shelf
+Vague douce, fin à pied parmi les manchots|Gentle wave, walk out among the penguins
+Creuse, des tubes sur l’eau bleue|Hollow, barrels over blue water
+Le Glacier|The Glacier
+Puissante, face à la grande muraille de glace|Powerful, facing the great wall of ice
+Les Pics|The Peaks
+Longue ligne sous les pics enneigés|Long line below the snowy peaks
+Les Icebergs|The Icebergs
+Au large, entre les géants de glace|Offshore, among the ice giants
+La Colonie|The Colony
+Eau calme, plaques de glace et manchots|Calm water, ice floes and penguins
+Surfeur|Surfer
+Mouette|Seagull
+Crabe|Crab
+Bernard|Hermit
+Méduse|Jellyfish
+Loutre|Otter
+Pélican|Pelican
+Oursin|Urchin
+Sardine|Sardine
+Bigorneau|Winkle
+Cormoran|Cormorant
+toi|you
+accueille|host
+hôte|host
+reconnexion…|reconnecting…
+en pause|paused
+Le service de mise en relation ne répond pas. Réessaie dans un moment.|The matchmaking service isn’t responding. Try again in a moment.
+Ici, la page qui affiche le jeu bloque la connexion. Ouvre le jeu depuis son propre site pour jouer à plusieurs.|The page showing the game blocks the connection. Open the game on its own site to play together.
+Aucune partie avec ce code. Vérifie-le, et que ton ami a toujours le jeu ouvert.|No game with this code. Check it, and that your friend still has the game open.
+Ce navigateur ne permet pas la connexion directe entre joueurs.|This browser doesn’t allow direct connections between players.
+La connexion n’a pas pu se faire. L’un des réseaux la bloque peut-être : essayez en Wi-Fi.|Couldn’t connect. One of the networks may be blocking it: try over Wi-Fi.
+Tu es de nouveau seul|You’re on your own again
+Le code marche toujours si tes amis veulent revenir.|The code still works if your friends want to come back.
+Préparation du code…|Preparing the code…
+En attente de tes amis. Tu peux aller surfer, ils te rejoindront.|Waiting for your friends. Go ahead and surf, they’ll join you.
+Vos jeux n’ont pas la même version. Rechargez tous la page.|Your games aren’t on the same version. Everyone should reload the page.
+Tu as été retiré de cette partie.|You were removed from this game.
+Partie quittée|You left the game
+De retour|You’re back
+Ton ami a quitté la partie.|Your friend left the game.
+Ton ami est parti|Your friend left
+L’hôte est parti|The host left
+Connexion perdue|Connection lost
+Connexion perdue.|Connection lost.
+On essaie de te reconnecter|Trying to reconnect you
+La partie continue dans un instant|The game will carry on in a moment
+Rejoins avec le même code|Join again with the same code
+Tu accueilles la partie|You’re now the host
+Le code reste le même|The code stays the same
+Le code a cinq lettres ou chiffres.|The code is five letters or digits.
+Connexion…|Connecting…
+On cherche la partie…|Looking for the game…
+Personne ne répond à ce code. On réessaie : vérifie-le, et demande à ton ami de garder le jeu à l’écran.|Nobody is answering this code. Trying again: check it, and ask your friend to keep the game on screen.
+La connexion est longue à se faire. On réessaie…|This is taking a while. Trying again…
+Invitation copiée. Envoie-la à tes amis.|Invite copied. Send it to your friends.
+Copie impossible ici : donne-leur le code.|Can’t copy here: give them the code.
+Tu es déjà dans une partie|You’re already in a game
+Quitte-la pour en rejoindre une autre|Leave it to join another one
+Tu es invité. Choisis ton nom, puis touche Rejoindre.|You’re invited. Pick your name, then tap Join.
+Journal copié.|Log copied.
+Copie impossible ici.|Can’t copy here.
+Sauvegarde envoyée. Ouvre-la sur l’autre appareil avec « Charger un fichier ».|Save sent. Open it on the other device with “Load a file”.
+Code copié. Colle-le sur l’autre appareil, au même endroit.|Code copied. Paste it on the other device, in the same place.
+Copie impossible ici : sélectionne le texte de la case et copie-le.|Can’t copy here: select the text in the box and copy it.
+Ce n’est pas une sauvegarde de Surfing Cosy, ou il en manque un bout.|This isn’t a Surfing Cosy save, or part of it is missing.
+Ce fichier est trop gros pour être une sauvegarde.|This file is too big to be a save.
+Fichier illisible.|Can’t read this file.
+Le navigateur demande un clic ou un doigt pour choisir un fichier.|The browser needs a click or a tap to choose a file.
+Vitesse|Speed
+Vitesse de croisière|Cruising speed
+Vitesse sans rien toucher, en m/s|Speed with no input, in m/s
+Vitesse en accélérant|Boost speed
+Vitesse visée avec l’élan, sans flow, en m/s|Target speed with boost, without flow, in m/s
+Vitesse maximale|Top speed
+Atteinte seulement en plein flow, en enchaînant sans erreur ni pause, en m/s|Only reached in full flow, chaining moves without slips or pauses, in m/s
+Se recoucher en dessous de|Lie back down below
+Sur l’eau plate, il s’allonge et rame si la vitesse reste sous cette valeur, en m/s. 0 : jamais|On flat water, the surfer lies down and paddles if speed stays under this value, in m/s. 0: never
+Force d’accélération|Acceleration
+Plus haut : départ plus nerveux|Higher: snappier start
+Gravité dans la pente|Slope gravity
+Vitesse gagnée en descendant, perdue en montant|Speed gained going down, lost going up
+Poussée de la vague|Wave push
+Accélération quand tu longes la pente|Acceleration as you ride along the face
+Saut sur petite vague|Small wave jump
+Coup d’accélérateur quand tu sautes pile sur la crête d’une petite vague. 0 : sans|Speed burst when you jump right on the crest of a small wave. 0: none
+Relance des virages|Turn boost
+Coup d’accélérateur à chaque virage enchaîné|Speed burst on every linked turn
+Freinage de l’eau|Water drag
+Plus bas : l’élan dure plus longtemps|Lower: you keep your speed longer
+Virages|Turns
+Virage à basse vitesse|Turning at low speed
+En radians par seconde|In radians per second
+Virage à haute vitesse|Turning at high speed
+Plus haut : on tourne serré même à fond|Higher: tight turns even at full speed
+Nervosité|Responsiveness
+Rapidité avec laquelle la planche répond|How quickly the board responds
+Retour au neutre|Return to neutral
+Rapidité avec laquelle elle se redresse|How quickly it straightens up
+Poids des virages|Turn weight
+Tenir un virage : le surfeur se couche, touche l’eau, puis la planche relance. 0 : sans|Hold a turn: the surfer leans in, touches the water, then the board fires out. 0: none
+La vague tire|Wave pull
+Le long d’une vague, l’eau te fait dériver doucement : un petit coup de direction suffit pour revenir. 0 : jamais|Along a wave, the water makes you drift gently: a small nudge brings you back. 0: never
+Aide pour longer la vague|Wave riding assist
+Remet la planche dans l’axe de la vague|Lines the board up with the wave
+Kitesurf et planche à voile|Kitesurf and windsurf
+Vitesse de rotation|Turning speed
+Par rapport au surf. 1 : aussi vif que lui|Compared to surfing. 1: just as quick
+Douceur|Smoothness
+Réponse progressive, vitesse régulière, sans à-coup. 0 : comme en surf|Gradual response, steady speed, no jolts. 0: same as surfing
+Sauts|Jumps
+Gravité en l’air|Air gravity
+Plus haut : sauts secs. Plus bas : sauts planants|Higher: sharp jumps. Lower: floaty jumps
+Hauteur selon la vague|Height from the wave
+0 : mêmes sauts partout. 1 : petite vague, petit saut|0: same jumps everywhere. 1: small wave, small jump
+Flottement au sommet|Hang time
+0 : aucun. 1 : suspendu un instant|0: none. 1: suspended for a moment
+Hauteur selon la vitesse|Height from speed
+0 : même hauteur à toute vitesse. 1 : petit saut au ralenti, énorme à fond|0: same height at any speed. 1: small when slow, huge at full speed
+Vitesse transformée en hauteur|Speed turned into height
+Ce que la vague te rend en décollant|What the wave gives you on take-off
+Impulsion de base|Base impulse
+Hauteur ajoutée à chaque décollage|Height added to every take-off
+Saut chargé (Espace)|Charged jump (Space)
+Hauteur ajoutée en maintenant Espace|Height added by holding Space
+Élan vers l’avant|Forward push
+Distance parcourue par-dessus la vague|Distance covered over the wave
+Petites vagues sans élan|Small waves without boost
+Jusqu’à cette hauteur, en mètres, tu peux traverser sans élan. 0 : jamais|Up to this height, in metres, you can cross without boost. 0: never
+Passer par-dessus sans l’élan|Going over without boost
+0 : seul l’élan fait passer la vague. 1 : toujours|0: only boost gets you over the wave. 1: always
+Indication à la crête|Crest indicator
+Annonce si tu vas passer par-dessus ou rester dans la vague|Shows whether you’ll go over or stay in the wave
+Point de réception sur la courbe|Landing point on the curve
+Haut : tu te poses près de la crête. Bas : près du creux|High: you land near the crest. Low: near the trough
+Relance de la courbe|Curve boost
+Vitesse rendue par une réception dans la courbe|Speed given back by landing in the curve
+Contrôle en l’air|Air control
+Force pour dévier ta trajectoire avec ← →|How much ← → bends your path
+Vitesse du salto|Flip speed
+Saut maintenu en l’air. Plus haut : doubles saltos plus faciles|Jump held in the air. Higher: easier double flips
+Aide pour finir le salto|Flip finish assist
+0 : tout au bouton. 1 : il se termine presque seul|0: all on the button. 1: it almost finishes itself
+Vitesse gagnée par salto|Speed gained per flip
+Bien posé, en m/s|Clean landing, in m/s
+Aide pour se poser droit|Straight landing assist
+Quand tu lâches ← →, la planche se remet dans l’axe. 0 : tout au doigté|When you let go of ← →, the board lines back up. 0: all you
+Ralenti si la planche est de travers|Slowdown when the board is sideways
+Vitesse perdue en se posant en travers. 0 : aucune|Speed lost when landing sideways. 0: none
+Vitesse des vrilles|Spin speed
+Au départ de la rotation|At the start of the rotation
+Accélération des vrilles|Spin acceleration
+Plus tu tiens, plus ça tourne vite, jusqu’à une limite|The longer you hold, the faster you spin, up to a limit
+Vitesse des saltos|Flip speed
+Décollage et élan|Take-off and boost
+Impulsion à la crête|Crest impulse
+Coup d’accélérateur quand tu décolles, en m/s|Speed burst when you take off, in m/s
+Tension avant la crête|Tension before the crest
+La caméra se resserre et le son monte|The camera tightens and the sound rises
+Coup de caméra|Camera kick
+Recul et ouverture du champ au décollage|Camera pulls back and widens on take-off
+Ralenti des moments parfaits|Perfect moment slow-mo
+Saut parfait et salto parfait seulement. 0 : jamais|Perfect jumps and perfect flips only. 0: never
+Coup de départ de l’élan|Boost kick
+Impulsion quand tu lances ↑ ou Élan, en m/s|Impulse when you hit ↑ or Boost, in m/s
+Grind sur la crête|Crest grind
+Accroche les crêtes encore rondes quand tu arrives en longeant la vague|Catches rounded crests when you come in along the wave
+Équilibre à tenir|Balance
+Force avec laquelle la planche penche. 0 : elle reste droite toute seule|How hard the board tips. 0: it stays level by itself
+Atterrissage|Landing
+Coup de vitesse|Speed kick
+Vitesse gagnée en se posant dans la pente, en m/s|Speed gained by landing on the slope, in m/s
+Élan conservé|Momentum kept
+Part de la vitesse gardée après un saut|Share of speed kept after a jump
+Gerbe à la réception|Landing splash
+Secousse|Shake
+Vagues|Waves
+Écart entre les vagues|Wave spacing
+En mètres. Plus bas : on enchaîne plus vite|In metres. Lower: waves come quicker
+Écart irrégulier|Uneven spacing
+0 : une vague à intervalle fixe. 1 : deux qui se suivent, puis une longue attente|0: waves at a fixed interval. 1: two in a row, then a long wait
+Vagues en morceaux|Broken wave lines
+0 : des lignes sans fin. 1 : des vagues de 100 m à plus d’un kilomètre, avec des passages entre elles|0: endless lines. 1: waves from 100 m to over a kilometre, with gaps between them
+Vagues au loin|Distant waves
+Distance où la houle s’aplatit, en mètres|Distance where the swell flattens, in metres
+Tube à tenir|Barrel challenge
+Dans un tube, reste au milieu : toucher la paroi ou la lèvre te fait avaler. 0 : aucun risque. Plus haut : ça dérive plus|In a barrel, stay in the middle: touch the wall or the lip and you’re swallowed. 0: no risk. Higher: more drift
+Tubes sur ta route|Barrels on your way
+De temps en temps, la vague se creuse devant toi, à bonne distance. 0 : jamais|Now and then, the wave hollows out ahead of you, at a good distance. 0: never
+Variété des vagues|Wave variety
+0 : toutes pareilles. 1 : petites, grosses, lentes à se former|0: all the same. 1: small, big, slow to build
+Séries et accalmies|Sets and lulls
+0 : des vagues tout le temps. 1 : une série, puis le calme|0: waves all the time. 1: a set, then calm
+Taille des vagues|Wave size
+Vagues au large|Offshore waves
+0 : mer calme hors des récifs. 1 : grosses vagues partout|0: calm sea away from the reefs. 1: big waves everywhere
+Raideur|Steepness
+Vitesse des vagues|Wave speed
+En m/s|In m/s
+Séries géantes|Giant sets
+Taille des plus grosses vagues de chaque série|Size of the biggest waves in each set
+Ondulation entre les vagues|Chop between waves
+Caméra|Camera
+Distance|Distance
+En mètres|In metres
+Hauteur|Height
+Champ de vision|Field of view
+En degrés|In degrees
+Effet de vitesse|Speed effect
+Élargissement du champ avec la vitesse|Field of view widens with speed
+Fermeté du suivi|Follow stiffness
+Plus bas : caméra plus souple|Lower: looser camera
+Suivi des virages|Turn follow
+Plongée en descente|Dive on the way down
+Regarder vers le bas en retombant|Look down while falling
+Flou de vitesse|Speed blur
+Effets|Effects
+Durée du cycle jour et nuit|Day and night cycle length
+En minutes, quand Moment est sur Cycle|In minutes, when Time of day is set to Cycle
+Embruns|Spray
+Netteté des mouvements|Movement sharpness
+Bas : très lissé. Haut : direct|Low: very smooth. High: direct
+Écrasement et étirement|Squash and stretch
+Déformation du surfeur aux moments forts|Surfer deforms at key moments
+Rubans en l’air|Air ribbons
+Lueur de l’eau|Water glow
+L’eau s’illumine autour de toi quand tu enchaînes|The water lights up around you as you chain moves
+Vitesse du jeu|Game speed
+1 : normale|1: normal
+Expérience originale|Original experience
+Réaliste|Realistic
+Dunes rapides|Fast dunes
+Montagnes russes|Roller coaster
+Joystick à gauche pour monter vers la vague, à droite pour redescendre|Joystick left to climb the wave, right to drop back down
+`;
+// apostrophes et espaces insécables confondus : le jeu mélange les deux
+const nz=s=>s.replace(/[’']/g,'’').replace(/\s+/g,' ').trim(),up=s=>s[0].toUpperCase()+s.slice(1),low=s=>s[0].toLowerCase()+s.slice(1);
+const D=new Map();for(const l of TXT.split('\n')){const i=l.indexOf('|');if(i>0)D.set(nz(l.slice(0,i)),l.slice(i+1))}
+// phrases composées. Les nombres sont déjà à l'anglaise ; un morceau rendu par x() est traduit à son tour
+const RULES=[
+ [/^Record : (.+)$/,(m,a)=>'Best: '+a.split(', ').map(x).join(', ')],[/^([\d.]+) m de haut$/,'$1 m high'],[/^([\d.]+) m de long$/,'$1 m long'],[/^([\d.]+) s en l’air$/,'$1 s in the air'],[/^([\d.]+) s de glisse avant$/,'$1 s of glide before'],
+ [/^Dernier saut : (.+)$/,(m,a)=>'Last jump: '+a.split(', ').map(x).join(', ')],
+ [/^Tube ([\d.]+) s$/,'Barrel $1 s'],[/^(.+) raté$/,(m,a)=>'Missed '+low(x(a))],[/^(.+) parfait$/,(m,a)=>'Perfect '+low(x(a))],[/^(.+) sur un pied$/,(m,a)=>x(a)+', one foot'],
+ [/^(double|triple|quadruple|quintuple|sextuple|\d+) saltos? (avant|arrière)$/i,(m,a,b)=>a+(b==='avant'?' frontflip':' backflip')+(+a>1?'s':'')],[/^(.+) ×(\d+)$/,(m,a,b)=>x(a)+' ×'+b],[/^(\d+) figures$/,'$1 tricks'],
+ [/^de travers, (−.+)$/,'sideways, $1'],[/^(.+ s {2}\+[\d,]+) {2}posé en douceur$/,'$1  soft landing'],[/^(\d+) en réserve, c’est le maximum\. Ouvre-en un$/,'$1 in store, that’s the maximum. Open one'],
+ [/^Direction (.+)…$/,(m,a)=>'Heading to '+x(a)+'…'],
+ [/^(.+) n’est pas joignable$/,'Can’t reach $1'],[/^(.+) est là$/,'$1 is here'],[/^(.+) est parti$/,'$1 left'],[/^(\d+) surfeurs$/,'$1 surfers'],[/^Avec (.+)$/,'With $1'],[/^Rejoindre (.+)$/,'Join $1'],[/^Retirer (.+)$/,'Remove $1'],[/^Retirer$/,'Remove'],
+ [/^Cette partie est complète : (\d+) surfeurs au plus\.$/,'This game is full: $1 surfers at most.'],
+ [/^(?:Connexion (directe|par relais)|(\d+) connexions(?:( directes)|, dont (\d+) par relais)), aller-retour (jusqu’à )?(\d+) ms, ([\d.]+) Ko\/s envoyés\.$/,(m,a,n,d,r,j,t,k)=>(n?n+(r?' connections, '+r+' relayed':' direct connections'):a==='directe'?'Direct connection':'Relayed connection')+', round trip '+(j?'up to ':'')+t+' ms, '+k+' KB/s sent.'],
+ [/^(\d+) planches? sur (\d+), (\d+) tenues? sur (\d+), (\d+) chapeaux? sur (\d+), ([\d,]+) points? gagnés?$/,(m,a,b,c,d,e,f,g)=>a+' of '+b+' boards, '+c+' of '+d+' outfits, '+e+' of '+f+' hats, '+g+' points earned'],
+ [/^Partie chargée : (.+)$/,(m,a)=>'Game loaded: '+x(a)],[/^Fichier « (.+) » demandé\. S’il n’apparaît pas dans tes téléchargements, utilise le code\.$/,'File “$1” requested. If it doesn’t show up in your downloads, use the code.'],
+ [/^Version (\d+) ; page (.+), écran ([\d× ]+)(.*)$/,(m,a,b,c,d)=>'Version '+a+'; page '+b+', screen '+c+d.replace('icône','icon').replace('allongée','extended')],
+ [/^([\d,]+) sur ([\d,]+)( points)?$/,'$1 of $2$3'],[/^Encore ([\d,]+) points$/,'$1 points to go'],[/^Encore un \((\d+)\)$/,'Another one ($1)'],[/^(\d+) coffres prêts, réserve pleine$/,'$1 chests ready, storage full'],[/^(\d+) coffres prêts$/,'$1 chests ready'],
+ [/^Tu l’avais déjà : ([\d,]+) points rendus$/,'You already had it: $1 points back'],[/^Réglage (\d+)$/,'Setup $1'],[/^Remettre (.+)$/,(m,a)=>'Reset '+x(a)],
+ [/^Le jeu tourne sur « (.+) », la petite puce intégrée au processeur\.$/,(m,a)=>'The game is running on “'+(a==='puce intégrée'?'integrated graphics':a)+'”, the small chip built into the processor.'],
+ [/^(?:(\d+) images\/s, )?qualité (\S+)( \(allégée\))?, (.+)$/,(m,f,q,l,s)=>(f?f+' fps, ':'')+low(x(up(q)))+' quality'+(l?' (light)':'')+', '+s],[/^(\d+) images\/s$/,'$1 fps'],
+ [/^Viens surfer avec moi dans Surfing Cosy, code (\S+)$/,'Come surf with me in Surfing Cosy, code $1'],
+ [/^Surfing Cosy, sauvegarde du (\S+) : (.+)\.\nPour la charger : accueil, Exporter ou charger ma partie, Charger un fichier\. Ou colle tout ce texte dans la case du code\.$/,(m,a,b)=>'Surfing Cosy, saved on '+a+': '+x(b)+'.\nTo load it: home, Export or load my game, Load a file. Or paste all this text into the code box.'],
+];
+const M=new Map();
+// un texte nu : sans espaces autour. Rend le texte tel quel s'il n'y a rien à traduire
+function x(s){const k=nz(s);if(!k)return s;let r=D.get(k);if(r!==undefined)return r;
+ for(const[a,b]of RULES)if(a.test(k)||a.test(s=s.replace(/'/g,'’')))return(a.test(k)?k:s).replace(a,b);
+ if((r=D.get(up(k)))!==undefined&&k!==up(k))return low(r);if((r=D.get(low(k)))!==undefined&&k!==low(k))return up(r);
+ for(const j of[' + ',', '])if(k.includes(j)){const p=k.split(j),q=p.map(x);if(q.some((v,i)=>v!==p[i]))return q.join(j)}
+ return s}
+function t(s){if(!en||!s)return s;const c=M.get(s);if(c!==undefined)return c;
+ const m=/^(\s*)([^]*?)(\s*)$/.exec(s);let b=m[2].replace(/(\d),(?!\d{3}(?!\d))(?=\d)/g,'$1.').replace(/(\d)[\u202f\u00a0](?=\d{3})/g,'$1,').replace(/(\d)[ \u00a0\u202f]%/g,'$1%');
+ if(/[a-zà-ÿ]/i.test(b)){const v=D.get(nz(m[2]));b=v!==undefined?v:x(b)}
+ const r=m[1]+b+m[3];if(M.size>3000)M.clear();M.set(s,r);return r}
+// noms des joueurs, code de la partie, champs de texte : jamais traduits
+const SKIP='#duc,#dul b,.ami span,textarea,script,style,[data-nt]',AT=['aria-label','title','placeholder'],TX=new WeakMap(),AX=new WeakMap();
+let en=false,ob=null;
+const txt=n=>{const o=TX.get(n),v=n.data;if(o&&o[1]===v||!v.trim()||n.parentElement?.closest(SKIP))return;const r=t(v);if(r!==v){TX.set(n,[v,r]);n.data=r}else if(o)TX.delete(n)};
+const att=e=>{if(e.id==='dna'||e.closest('.ami'))return;for(const a of AT){const v=e.getAttribute(a);if(!v)continue;const o=AX.get(e)||{};if(o[a]?.[1]===v)continue;const r=t(v);if(r!==v){o[a]=[v,r];AX.set(e,o);e.setAttribute(a,r)}}};
+const walk=n=>{if(n.nodeType===3)return txt(n);if(n.nodeType!==1)return;att(n);const w=document.createTreeWalker(n,5);while(w.nextNode()){const c=w.currentNode;c.nodeType===3?txt(c):att(c)}};
+const back=n=>{const w=document.createTreeWalker(n,5);while(w.nextNode()){const c=w.currentNode;if(c.nodeType===3){const o=TX.get(c);if(o&&o[1]===c.data)c.data=o[0];TX.delete(c)}else{const o=AX.get(c);if(o)for(const a in o)if(c.getAttribute(a)===o[a][1])c.setAttribute(a,o[a][0]);AX.delete(c)}}};
+const st={t:s=>t(s),get en(){return en},x,D,on:[],
+ // garder : seulement quand le joueur choisit, sinon la langue de l'appareil décide à chaque visite
+ set(l,keep){const e=l!=='fr';if(keep)try{localStorage.setItem('lame.lang',e?'en':'fr')}catch(_){}document.documentElement.lang=e?'en':'fr';for(const b of document.querySelectorAll('[data-lg]'))b.setAttribute('aria-pressed',String((b.dataset.lg==='en')===e));if(e===en)return;en=e;M.clear();
+  if(e){walk(document.body);ob??=new MutationObserver(L=>{for(const m of L)if(m.type==='characterData')txt(m.target);else if(m.type==='attributes')att(m.target);else for(const n of m.addedNodes)walk(n)});ob.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})}
+  else{ob?.disconnect();back(document.body)}for(const f of st.on)f()}};
+let l=null;try{l=localStorage.getItem('lame.lang')}catch(_){}
+if(l!=='fr'&&l!=='en')l=(navigator.languages?.[0]||navigator.language||'fr').toLowerCase().startsWith('fr')?'fr':'en';
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-lg]');if(b)st.set(b.dataset.lg,true)});st.set(l);return st})();
+</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -1918,11 +2787,11 @@ function initDuo(X){
   const t=ms(),k=(D.out-o0)/(t-o1)*1000/1024;o0=D.out;o1=t;tell((L.length>1?L.length+' connexions'+(rl?', dont '+rl+' par relais':' directes'):'Connexion '+(rl?'par relais':'directe'))+', aller-retour '+(L.length>1?'jusqu’à ':'')+Math.round(mx)+' ms, '+(k>=0&&k<9999?k.toFixed(1).replace('.',','):'0')+' Ko/s envoyés.')}
  setInterval(()=>{if(D.shown()){rows();line_()}},1500);
  // --- fenêtre
- E('dna').placeholder=DUO_NOMS[Math.random()*DUO_NOMS.length|0];E('dna').value=duoNom(X.nom());
+ E('dna').placeholder=LG.t(DUO_NOMS[Math.random()*DUO_NOMS.length|0]);E('dna').value=duoNom(X.nom());
  D.shown=()=>box.classList.contains('on');D.open=()=>{back=document.activeElement;ui();if(D.state==='off')tell('');box.classList.add('on');box.scrollTop=0;line_()};D.close=()=>{box.classList.remove('on');back?.focus?.({preventScroll:true});back=null};D.stop=stop;D.kick=kick;D.fast=()=>D.host?[...LN].find(x=>x.u)?.fast:up?.fast;D.cut=()=>{try{(D.host?[...LN][0]:up).c.close()}catch(e){}};D.dbg=()=>({ep,door:door?.open,R:[...R.keys()],LN:LN.size,re,rank:re?.rank,open:peer?.open,id:peer?.id});D.kill=()=>{for(const L of LN){L.end=true;L.c.close()}if(up){up.end=true;up.c.close()}clearInterval(tick);clearTimeout(tRe);clearTimeout(tOut);const p=peer,d=door;peer=door=null;kill(p);kill(d)};
  const link=()=>location.href.split('#')[0]+'#duo='+D.code,web=/^https?:$/.test(location.protocol);
  E('duh').onclick=()=>host();E('duj').onclick=()=>join(E('dui').value);const enterK=t=>{if(t===E('dui')||t===E('dna')&&E('dui').value.length>=5)join(E('dui').value);else if(t===E('dna'))t.blur()};E('dna').onchange=()=>X.nom(duoNom(E('dna').value));E('dux').onclick=D.close;for(const b of box.querySelectorAll('[data-stop]'))b.onclick=()=>stop();
- E('dus').onclick=async()=>{const t=web?link():D.code,m='Viens surfer avec moi dans Surfing Cosy, code '+D.code;if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share(web?{text:m,url:t}:{text:m});return}catch(e){if(e.name==='AbortError')return}let ok=false;try{await navigator.clipboard.writeText(web?m+' : '+t:m);ok=true}catch(e){}tell(ok?'Invitation copiée. Envoie-la à tes amis.':'Copie impossible ici : donne-leur le code.',!ok,true)};
+ E('dus').onclick=async()=>{const t=web?link():D.code,m=LG.t('Viens surfer avec moi dans Surfing Cosy, code '+D.code);if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share(web?{text:m,url:t}:{text:m});return}catch(e){if(e.name==='AbortError')return}let ok=false;try{await navigator.clipboard.writeText(web?m+' : '+t:m);ok=true}catch(e){}tell(ok?'Invitation copiée. Envoie-la à tes amis.':'Copie impossible ici : donne-leur le code.',!ok,true)};
  addEventListener('keydown',e=>{if(!D.shown())return;e.stopImmediatePropagation();if(e.code==='Escape'){e.preventDefault();D.close()}else if(e.key==='Enter'&&!e.isComposing&&D.state==='off')enterK(e.target)},true);
  document.addEventListener('visibilitychange',()=>{if(up)put(up,{k:'ok',p:X.paused()});if(D.host&&D.on)publish();wake();if(!document.hidden&&D.host)for(const p of[peer,door])if(p&&p.disconnected&&!p.destroyed)try{p.reconnect()}catch(e){}});addEventListener('pagehide',()=>{all({k:'bye'});put(up,{k:'bye'})});
  for(const b of document.querySelectorAll('[data-duo]'))b.onclick=D.open;
@@ -2014,7 +2883,7 @@ const LK='lame.loot',COSTS=[15000,35000,57500,80000],ODDS=[['Couleur',28],['Clas
 // les tenues (TENUES) sont rangées dans own comme les planches, sous « t-… » ; LV1 : une seule finition
 const LV1=s=>s.k!=='s';// les chapeaux aussi, sous « h-… », avec sept variantes (HV)
 // propres à chaque appareil (qualité, carte graphique, écran) : jamais dans le code de sauvegarde
-const LOCAL=/^lame\.(q|gpu|big|hz|marg|fx[bmg]|step\d*|tier|cap|uno|utry|gv|mes|aa|eco|soft|loot\.b)$/;
+const LOCAL=/^lame\.(q|gpu|big|hz|marg|fx[bmg]|step\d*|tier|cap|uno|utry|gv|mes|aa|eco|soft|lang|loot\.b)$/;
 const N=x=>Math.min(1e12,Math.max(0,Math.floor(+x)||0));
 const Loot={bal:0,tot:0,n:0,dry:0,own:{},eq:'',ten:'t-maillot',hat:'',
  parse(o){if(!o||typeof o!=='object')return;this.bal=N(o.bal);this.tot=N(o.tot);this.n=N(o.n);this.dry=N(o.dry);this.own={};for(const k in o.own||{})if(/^[\w-]+:\d$/.test(k))this.own[k]=Math.max(1,N(o.own[k]));this.eq=typeof o.eq==='string'&&this.own[o.eq]?o.eq:'';this.ten=TENID[o.ten]&&this.own[o.ten+':0']?o.ten:'t-maillot';this.hat=typeof o.hat==='string'&&HATID[o.hat.split(':')[0]]&&this.own[o.hat]?o.hat:''},
@@ -3105,7 +3974,10 @@ function initPad(X){
   addEventListener('gamepadconnected',()=>document.body.classList.add('padseen'));
   // Les aides écrites pour le clavier, avec les noms de la manette
   const N=()=>st.ps?{j:'✕',k:'□',m:'△',c:'Create',e:'R2'}:{j:'A',k:'X',m:'Y',c:'Vue',e:'RT'};
-  st.tx=s=>{if(!st.on||!s)return s;const n=N();return s.replace('F pour fixer l’élan, T pour les réglages, C pour la carte, H pour cacher l’affichage','L3 pour fixer l’élan, '+n.m+' pour la carte, joystick droit pour regarder')
+  st.tx=s=>{if(!st.on||!s)return s;const n=N();if(LG.en)return LG.t(s).replace('F to lock boost, T for settings, C for the map, H to hide the display','L3 to lock boost, '+n.m+' for the map, right stick to look around')
+    .replace(/Space or ↑/g,n.j+' or '+n.e).replace(/Shift or ↑/g,n.e).replace(/\bShift\b/g,n.e).replace(/Ctrl or E\b/g,n.k).replace(/^E for/,n.k+' for').replace(/^F to/,'L3 to').replace(/^B to/,LG.t(n.c)+' to').replace(/^K to/,'D-pad up to').replace(/^↑ to/,n.e+' to')
+    .replace('← to climb the wave, → to drop back down','Joystick left to climb the wave, right to drop back down').replace(/^← →/,'Joystick').replace(/← →/g,'joystick left or right').replace(/^↑ (or )?↓/,'Joystick up or down').replace(/↑ (or )?↓/g,'joystick up or down').replace(/^Arrows/,'Joystick').replace(/the arrows/g,'the joystick').replace(/\bSpace\b/g,n.j);
+   return s.replace('F pour fixer l’élan, T pour les réglages, C pour la carte, H pour cacher l’affichage','L3 pour fixer l’élan, '+n.m+' pour la carte, joystick droit pour regarder')
     .replace(/Espace ou ↑/g,n.j+' ou '+n.e).replace(/Maj ou ↑/g,n.e).replace(/\bMaj\b/g,n.e).replace(/Ctrl ou E/g,n.k).replace(/^E pour/,n.k+' pour').replace(/^F pour/,'L3 pour').replace(/^B pour/,n.c+' pour').replace(/^K pour/,'Croix vers le haut pour').replace(/^↑ pour/,n.e+' pour')
     .replace('← pour monter vers la vague, → pour redescendre','Joystick à gauche pour monter vers la vague, à droite pour redescendre').replace(/^← →/,'Joystick').replace(/← →/g,'joystick à gauche ou à droite').replace(/^↑ (ou )?↓/,'Joystick haut ou bas').replace(/↑ (ou )?↓/g,'joystick haut ou bas').replace(/^Flèches/,'Joystick').replace(/les flèches/g,'le joystick').replace(/\bEspace\b/g,n.j)};
   st.eName=()=>N().e;return st}
@@ -3120,7 +3992,7 @@ function initSave(X){
   st.shown=()=>box.classList.contains('on');
   st.open=()=>{back=document.activeElement;tell('');E('ver').textContent=X.info();E('svc').value='';E('svd').hidden=framed;E('svo').hidden=!framed;now();box.classList.add('on');box.scrollTop=0};
   st.close=()=>{box.classList.remove('on');back?.focus?.({preventScroll:true});back=null};
-  const text=()=>{const d=new Date();return'Surfing Cosy, sauvegarde du '+d.toLocaleDateString('fr-FR')+' : '+X.count()+'.\nPour la charger : accueil, Exporter ou charger ma partie, Charger un fichier. Ou colle tout ce texte dans la case du code.\n\n'+Loot.code()+'\n'};
+  const text=()=>{const d=new Date();return LG.t('Surfing Cosy, sauvegarde du '+d.toLocaleDateString(LG.en?'en-GB':'fr-FR')+' : '+X.count()+'.\nPour la charger : accueil, Exporter ou charger ma partie, Charger un fichier. Ou colle tout ce texte dans la case du code.')+'\n\n'+Loot.code()+'\n'};
   E('svd').onclick=async()=>{const t=text(),f=new File([t],NAME,{type:'text/plain'});
     // téléphone et tablette : la feuille de partage (Fichiers, AirDrop, message). Ailleurs : téléchargement
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});tell('Sauvegarde envoyée. Ouvre-la sur l’autre appareil avec « Charger un fichier ».');return}catch(e){if(e.name==='AbortError')return}
@@ -3138,7 +4010,7 @@ function initSave(X){
 </script>
 <script>// Plein écran : ordinateur, Android et iPad ont le vrai. L'iPhone le refuse aux jeux web : on y explique l'ajout à l'écran d'accueil, qui ouvre le jeu sans barre.
 // Le bouton (data-fs, accueil et pause) reste caché si le jeu est déjà sans barre, ou si la page qui l'entoure l'interdit.
-const VERSION=148;
+const VERSION=149;
 function initEcran(){
   const D=document,R=D.documentElement,box=D.getElementById('fsh'),B=[...D.querySelectorAll('[data-fs]')],go=R.requestFullscreen||R.webkitRequestFullscreen,out=D.exitFullscreen||D.webkitExitFullscreen,st={};
   const on=()=>!!(D.fullscreenElement||D.webkitFullscreenElement),app=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,can=!!go&&!!(D.fullscreenEnabled??D.webkitFullscreenEnabled);
@@ -4341,6 +5213,7 @@ function camera(dt){if(free)return cameraF(dt);FU.uo.value.x=0;if(kite)return ca
 let hs=-1,sayT=0,hintT='';const HS=[["Pousse le joystick à gauche pour monter vers la vague","Arrivé sur la crête, continue tout droit : tu décolles","En l'air, joystick à gauche ou à droite pour vriller","La lèvre va retomber : reste bas et file dans le tube"],["← pour monter vers la vague, → pour redescendre","Fonce vers la crête : tu décolles tout seul","En l'air : ← → pour vriller, ↑ ↓ pour les saltos, Espace pour attraper la planche","La lèvre va retomber : reste bas et file dans le tube"]];
 function say(a,b){const t=$('trick');t.textContent=a;const s=document.createElement('small');s.textContent=PD.tx(b);t.append(s);t.classList.remove('pop');void t.offsetWidth;t.classList.add('on','pop');sayT=1.7}
 const HT=a=>a[tch()?0:1];
+LG.on.push(()=>{hintT=null});
 function hint(t){t=PD.tx(t);if(t===hintT)return;hintT=t;$('hint').classList.toggle('on',!!t);if(t)$('hint').textContent=t}
 // Bout de la carte : dès que la planche est ramenée vers le centre (140 m du bord), une pastille le dit et sa flèche montre le retour
 let boutOn=false;function boutUI(g){const d=Math.max(Math.abs(g.p.x),Math.abs(g.p.z))-(WS/2-140),o=free&&mode==='play'&&d>(boutOn?-15:0);if(o!==boutOn){boutOn=o;$('bout').classList.toggle('on',o);if(o)vib(12)}if(o)$('bout').firstElementChild.style.transform=`rotate(${(g.th-Math.atan2(g.p.z,-g.p.x)).toFixed(2)}rad)`}
@@ -4521,7 +5394,7 @@ const openTune=b=>{const on=b??!document.body.classList.contains('tuning');if(on
 addEventListener('keydown',e=>{if(e.code==='KeyT'&&!e.repeat&&free&&mode==='play'&&!/TEXTAREA|INPUT/.test(e.target.tagName+(e.target.type==='range'?'x':'')))openTune()});
 $('tab').onclick=e=>{const s=e.target.dataset?.s;if(!s||s===slot)return;store();slot=s;setAll(slots[s]);e.target.blur()};
 $('tsave').onclick=()=>{const n=$('tn').value.trim().slice(0,24)||'Réglage '+(Object.keys(mine).length+1);mine[n]=diff();$('tn').value='';store();showTune();$('tn').blur()};
-$('tcopy').onclick=async()=>{const t='Surfing Cosy, réglages : '+JSON.stringify(diff());$('ttxt').value=t;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){$('ttxt').focus();$('ttxt').select()}$('tcopy').textContent=ok?'Copié':'Sélectionné, copie-le';setTimeout(()=>$('tcopy').textContent='Copier mes réglages',1800)};
+$('tcopy').onclick=async()=>{const t=(LG.en?'Surfing Cosy, settings: ':'Surfing Cosy, réglages : ')+JSON.stringify(diff());$('ttxt').value=t;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){$('ttxt').focus();$('ttxt').select()}$('tcopy').textContent=ok?'Copié':'Sélectionné, copie-le';setTimeout(()=>$('tcopy').textContent='Copier mes réglages',1800)};
 $('tpaste').onclick=()=>{try{const m=$('ttxt').value.match(/\{[\s\S]*\}/);setAll(JSON.parse(m[0]));$('tpaste').textContent='Appliqué'}catch(e){$('tpaste').textContent='Texte non reconnu'}setTimeout(()=>$('tpaste').textContent='Appliquer ce texte',1800)};
 // navigateur qui dessine avec le processeur : accélération graphique coupée, ou pilote manquant
 const SOFT=!touch&&/swiftshader|llvmpipe|basic render|softpipe/i.test(guessStep.name_||'');if(SOFT&&recall('lame.soft')!=='1'){$('soft').hidden=false;$('softx').onclick=()=>{$('soft').hidden=true;save('lame.soft','1')}}

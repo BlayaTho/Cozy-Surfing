@@ -4525,7 +4525,7 @@ function initAccueil(X){const{R,scene,U}=X,D=document,st={on:false,g:new THREE.G
 </script>
 <script>// Plein écran : ordinateur, Android et iPad ont le vrai. L'iPhone le refuse aux jeux web : on y explique l'ajout à l'écran d'accueil, qui ouvre le jeu sans barre.
 // Le bouton (data-fs, accueil et pause) reste caché si le jeu est déjà sans barre, ou si la page qui l'entoure l'interdit.
-const VERSION=159;
+const VERSION=160;
 function initEcran(){
   const D=document,R=D.documentElement,box=D.getElementById('fsh'),B=[...D.querySelectorAll('[data-fs]')],go=R.requestFullscreen||R.webkitRequestFullscreen,out=D.exitFullscreen||D.webkitExitFullscreen,st={};
   const on=()=>!!(D.fullscreenElement||D.webkitFullscreenElement),app=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,can=!!go&&!!(D.fullscreenEnabled??D.webkitFullscreenEnabled);
@@ -5389,7 +5389,7 @@ function grindF(dt){const g=G,r=g.gr;g.zk=NaN;r.t+=dt;g.x+=g.v*r.dir*dt;const k=
   if(Math.abs(I.x)>.3){r.jx=Math.sign(I.x);r.jt=g.time}const w=cl(Math.abs(r.b)),sd=-Math.sign(r.b)*r.dir; // sd > 0 : vers l'arrière de la vague
   r.o=mix(r.o,sd*w*w*.07+Math.sin(g.time*1.7)*.012,1-Math.exp(-dt*6));
   // les points montent en continu, de plus en plus vite
-  const zn=w<zw;r.zt=zn?(r.zt||0)+dt:0;const dp=(70+14*Math.min(15,r.t))*(zn?1.8:1)*(1+1.2*r.rk)*r.cb*dt;if(r.zt>1.5){r.zt-=1.5;chime(0);g.rush=Math.max(g.rush||0,.5)}r.p+=dp;r.pf=(r.pf||0)+dp;const pi=Math.floor(r.pf);r.pf-=pi;g.pts=(g.pts||0)+pi;bump(dt*.06,.60);
+  const zn=w<zw;r.zt=zn?(r.zt||0)+dt:0;const dp=(120+16*Math.min(12,r.t))*(zn?1.8:1)*(1+2*r.rk)*r.cb*dt;if(r.zt>1.5){r.zt-=1.5;chime(0);g.rush=Math.max(g.rush||0,.5)}r.p+=dp;r.pf=(r.pf||0)+dp;const pi=Math.floor(r.pf);r.pf-=pi;g.pts=(g.pts||0)+pi;bump(dt*.06,.60);
   if((r.pt-=dt)<0){r.pt=.07;$('pts').firstChild.textContent=g.pts.toLocaleString('fr-FR');$('pts').classList.add('on');ptT=6;const b=$('bal');b.classList.toggle('on',P.grindB>0);b.classList.toggle('hot',w>.62);b.classList.toggle('ok',zn);b.style.setProperty('--z',(zw*100).toFixed(1));b.style.setProperty('--b',(r.b*46).toFixed(1)+'deg')}
   const zc=waveZ(g.x,k),e=backPt(g.x,zc-Math.max(-.02,.03+r.o)*H,undefined,k);W.k=g.k=k;g.z=e.z;g.side='b';
   if(landH(g.x+r.dir*8,g.z)>-1.4||landH(g.x,g.z)>-1.2)return grindEnd(1);

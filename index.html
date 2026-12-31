@@ -1691,6 +1691,19 @@ RTX.monte=function(){this.om.setSize(this.q.om*3,this.q.om);const q=this.q,U=thi
     for(let n=0;n<56;n++){const m=2.2*Math.pow(i===2?17:13,Math.pow(r(),1.1)),a=(r()+r()+r()-1.5)*(i?1.9:1.25)+Math.PI/2+(i===1?.35:i===2?-.3:0),x=Math.round(m*Math.cos(a)),y=Math.round(m*Math.sin(a))||1,k=Math.hypot(x,y)*6.28318/T,om=Math.sqrt(9.81*k*(1+k*k*7.3e-5)),slope=[.034,.036,.030][i]*(.6+.8*r());A.push(new THREE.Vector4(x,y,om,r()*6.28318));B.push(slope/k)}
     const t=new THREE.WebGLRenderTarget(i===2?q.va*.75:q.va/2,i===2?q.va*.75:q.va/2,w);U[['tVa','tVb','tVc'][i]].value=t.texture;return{t,m:this.fs(`uniform vec4 A[56];uniform float B[56],T,uT;void main(){vec3 s=vec3(0.);float q=0.;vec2 p=u*6.2831853;for(int i=0;i<56;i++){vec4 a=A[i];float f=dot(a.xy,p)-a.z*uT+a.w,c=cos(f),z=sin(f);z=z+.18*(1.-2.*c*c);s.x+=z*B[i];s.yz+=(c+.72*c*z)*B[i]*a.xy*6.2831853/T;}oC=vec4(s,dot(s.yz,s.yz));}`,{A:{value:A},B:{value:B},T:{value:T},uT:U.uT})}});
   this.pret=true};
+// Parking GPU : conserver objets/uniforms, libérer les grosses allocations lorsque RTX est inactif.
+RTX.park=function(){
+  if(!this.pret||this.parked)return;
+  this.parked=[this.om,this.nu,this.nv,this.cb,...this.va.map(v=>v.t)].map(t=>[t,t.width,t.height]);
+  for(const [t] of this.parked)t.setSize(4,4);
+  if(this.pa)for(const k of ['a','a2','r','r2','s'])this.pa[k].setSize(4,4);
+};
+RTX.reveille=function(){
+  if(!this.parked)return;
+  for(const [t,w,h] of this.parked)t.setSize(w,h);
+  this.parked=null;this.neuf=true;this.o2=false;this.cle=null; // cle : les nuages se refont en entier dès que le ciel est chargé, sinon ils revenaient bande par bande
+ this.k=0;this.n=0;
+};
 RTX.vagues=function(){for(const v of this.va)this.passe(v.m,v.t)};
 // c : { carte, heure (0 jour, 1 couchant, 2 nuit), tempete }
 RTX.ciel=function(c,force){const U=this.U,q=this.q,M=NUM[c.carte],m=this.mN.uniforms;U.uNuA.value=M?1-c.st:0;const y=cl(c.y,0,2),j=Math.min(1,y|0),f=y-j,K=NUC[c.carte];if(K)for(let i=0;i<2;i++)U.uNuC.value[i].set(...K[j][i].map((v,n)=>mix(v,K[j+1][i][n],f)));
@@ -2686,29 +2699,52 @@ const DECK=`rg=.16;float z=p.z,ax=abs(p.x),d=z+ax*.55;vec3 cr=vec3(.80,.755,.65)
  else if(vMt<5.5){c=K;c=mix(c,cr,bd(-.20,.05,d));c=mix(c,Y,bd(.08,.14,d));c=mix(c,B,bd(-.004,.004,p.x));}else{c=vec3(.03);rg=.3;}`;
 // Squelette envoyé en variables, pas en texture. Une texture envoyée pendant le dessin oblige les puces de téléphone à recopier toute l'image en mémoire puis à la relire.
 const BONES={value:new Float32Array(17*16)};
-function bonesIn(s,bn=BONES){s.uniforms.uBn=bn;s.vertexShader=s.vertexShader.replace('#include <skinning_pars_vertex>','#ifdef USE_SKINNING\nuniform mat4 bindMatrix,bindMatrixInverse,uBn[17];\nmat4 getBoneMatrix(const in float i){return uBn[int(i)];}\n#endif')}
+// La rotation d'un membre sur lui-même se répartit sur toute sa longueur : rien à l'épaule, tout au coude. D'un seul bloc, la peau s'essore, se retourne et montre son contour noir.
+const VR={a:{value:[]},d:{value:[]},l:null};
+function vrilles(B){const D=window.SURFER;if(!VR.l){VR.l=[];D.bones.forEach((n,i)=>{const[a,t]=D.rest[n].map(x=>v(...x)),d=t.clone().sub(a),L=d.length()||1;VR.a.value.push(new THREE.Vector4(a.x,a.y,a.z,L));VR.d.value.push(d.multiplyScalar(1/L));const p=n.startsWith('ua')?'chest':n.startsWith('fa')?'ua'+n[2]:n.startsWith('th')?'pel':null;if(p)VR.l.push([i,D.bones.indexOf(p),VR.d.value[i]])});VR.m=new THREE.Matrix4();VR.n=new THREE.Matrix4();VR.q=new THREE.Quaternion();VR.r=new THREE.Quaternion()}
+  for(const[i,k,d]of VR.l){VR.q.setFromRotationMatrix(VR.m.extractRotation(VR.n.fromArray(B,k*16))).invert().multiply(VR.r.setFromRotationMatrix(VR.m.extractRotation(VR.n.fromArray(B,i*16))));const q=VR.q;let a=2*Math.atan2(q.x*d.x+q.y*d.y+q.z*d.z,q.w);if(a>Math.PI)a-=2*Math.PI;else if(a<-Math.PI)a+=2*Math.PI;VR.t=VR.t||[];VR.t[i]=a}
+  for(const[i]of VR.l)B[i*16+3]=VR.t[i]} // l'angle voyage dans une case libre de la matrice
+function bonesIn(s,bn=BONES){s.uniforms.uBn=bn;s.uniforms.uVa=VR.a;s.uniforms.uVd=VR.d;s.vertexShader=s.vertexShader.replace('#include <skinning_pars_vertex>',`#ifdef USE_SKINNING
+uniform mat4 bindMatrix,bindMatrixInverse,uBn[17];uniform vec4 uVa[17];uniform vec3 uVd[17];
+mat4 getBoneMatrix(const in float i){int b=int(i);mat4 m=uBn[b];float w=m[0][3];m[0][3]=0.;if(abs(w)<.002)return m;
+ vec4 o=uVa[b];vec3 d=uVd[b];float f=clamp((dot(position-o.xyz,d)/o.w-.06)/.88,0.,1.);w*=f-1.;float c=cos(w),s=sin(w),k=1.-c;
+ mat3 r=mat3(c+k*d.x*d.x,k*d.x*d.y+s*d.z,k*d.x*d.z-s*d.y,k*d.x*d.y-s*d.z,c+k*d.y*d.y,k*d.y*d.z+s*d.x,k*d.x*d.z+s*d.y,k*d.y*d.z-s*d.x,c+k*d.z*d.z),q=mat3(m);
+ vec3 t=m[3].xyz+q*(o.xyz-r*o.xyz);q=q*r;return mat4(vec4(q[0],0.),vec4(q[1],0.),vec4(q[2],0.),vec4(t,1.));}
+#endif`)}
 const OD={pel:v(0,.6,0),up:v(0,1,0),cf:v(1,0,0),F:v(1,0,0),lk:v(.45,-.12,.9),f:v(.2,1.2,.7),b:v(.2,1.2,-.7),R:v(-.06,.15,.35),L:v(-.06,.15,-.38),kR:v(1,.15,.3),kL:v(1,.15,.46),ft:v(0,-1,0),bp:v(0,0,0),be:v(0,0,0),eR:v(0,-1,0),eL:v(0,-1,0)};
+// articulations du buste sur ressort souple : elles dépassent un peu puis se posent (raideur)
+const VIF={twist:15,fwd:14,lz:13,lean:16,rl:14};
 class Surfer{
   constructor(scene,N0){
     const D=window.SURFER,dec=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
-    const p=dec(D.pos,Int16Array),n=dec(D.nor,Int8Array),cl8=dec(D.col,Uint8Array),uv=dec(D.uv,Uint16Array),si=dec(D.si,Uint8Array),sw=dec(D.sw,Uint8Array);
-    const N=p.length/3,P=new Float32Array(N*3),NN=new Int8Array(N*4),SW=new Float32Array(N*4);
+    let p=dec(D.pos,Int16Array),n=dec(D.nor,Int8Array),cl8=dec(D.col,Uint8Array),uv=dec(D.uv,Uint16Array),si=dec(D.si,Uint8Array);const sw=dec(D.sw,Uint8Array);
+    let N=p.length/3,P=new Float32Array(N*3),NN=new Int8Array(N*4),SW=new Float32Array(N*4),TR=['lo','mi'].map(k=>dec(D[k],Uint16Array));
     for(let i=0;i<N;i++){for(let k=0;k<3;k++){P[i*3+k]=p[i*3+k]/8000;NN[i*4+k]=n[i*3+k]}let s=0;for(let k=0;k<4;k++)s+=sw[i*4+k];for(let k=0;k<4;k++)SW[i*4+k]=sw[i*4+k]/s}
+    // Bras : de longs triangles sautaient le coude d'un bout à l'autre et se tendaient comme une palme quand il pliait. On ajoute des anneaux, et le pli se répartit de façon régulière autour de l'articulation.
+    {const q=[[],[],[],[],[],[]],src=[P,NN,uv,si,SW,cl8],nc=[3,4,2,4,4,cl8.length/N],N1=N,E=new Map(),X=i=>i<N?P[i*3]:q[0][(i-N)*3],W=(k,i,c)=>i<N?src[k][i*nc[k]+c]:q[k][(i-N)*nc[k]+c];let n2=N;
+      const mid=(a,b)=>{const k=a<b?a*65536+b:b*65536+a;let m=E.get(k);if(m!==undefined)return m;m=n2++;for(const j of[0,1,2,5])for(let c=0;c<nc[j];c++){const u=W(j,a,c),w=W(j,b,c);q[j].push(j===5?u:j?Math.round((u+w)/2):(u+w)/2)}for(let c=0;c<4;c++){q[3].push(W(3,a,c));q[4].push(W(4,a,c))}E.set(k,m);return m};
+      const cut=(a,b)=>{const u=Math.abs(X(a)),w=Math.abs(X(b));return Math.min(u,w)>.305&&Math.max(u,w)<.705&&Math.abs(u-w)>.062};
+      TR.forEach((L,z)=>{for(let r=0;r<4;r++){const o=[];for(let i=0;i<L.length;i+=3){const a=L[i],b=L[i+1],c=L[i+2],A=cut(a,b),B=cut(b,c),C=cut(c,a);if(!A&&!B&&!C){o.push(a,b,c);continue}const d=A&&mid(a,b),e=B&&mid(b,c),f=C&&mid(c,a);
+        if(A&&B&&C)o.push(a,d,f,d,b,e,f,e,c,d,e,f);else if(A&&B)o.push(d,b,e,a,d,e,a,e,c);else if(B&&C)o.push(e,c,f,b,e,f,b,f,a);else if(C&&A)o.push(f,a,d,c,f,d,c,d,b);else if(A)o.push(a,d,c,d,b,c);else if(B)o.push(b,e,a,e,c,a);else o.push(c,f,b,f,a,b)}if(o.length===L.length)break;L=o}TR[z]=new Uint16Array(L)});
+      const J=(T,o,x)=>{const r=new T(o.length+x.length);r.set(o);r.set(x,o.length);return r};P=J(Float32Array,P,q[0]);NN=J(Int8Array,NN,q[1]);uv=J(Uint16Array,uv,q[2]);si=J(Uint8Array,si,q[3]);SW=J(Float32Array,SW,q[4]);cl8=J(Uint8Array,cl8,q[5]);N=n2;
+      const id=n=>D.bones.indexOf(n);for(let i=0;i<N;i++){const x=Math.abs(P[i*3]),c=P[i*3]>0?'L':'R';if(P[i*3+1]<1.3||x<(i<N1?.345:.30)||x>.704)continue;const f=ss(.395,.535,x),h=ss(.63,.735,x);si.set([id('ua'+c),id('fa'+c),id('hand'+c),0],i*4);SW.set([1-f,f*(1-h),h,0],i*4)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(NN,4,true));g.setAttribute('uv',new THREE.BufferAttribute(uv,2,true));
     g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4));// deux listes de triangles pour les mêmes points : 6 000 en Ultra et dans les coffres, 2 200 ailleurs, dans le reflet et dans l'ombre
-    this.ix=['lo','mi'].map(k=>new THREE.BufferAttribute(dec(D[k],Uint16Array),1));g.setIndex(this.ix[0]);g.setAttribute('zn',new THREE.BufferAttribute(zones(P,cl8,this.ix.map(x=>x.array)),1));this.N0=N0;N0.flipY=true;N0.anisotropy=4;N0.needsUpdate=true;
+    this.ix=TR.map(L=>new THREE.BufferAttribute(L,1));g.setIndex(this.ix[0]);g.setAttribute('zn',new THREE.BufferAttribute(zones(P,cl8,this.ix.map(x=>x.array)),1));{// les membres gardent toujours leurs plis : dans la version légère, un seul long triangle traversait le coude et montrait le contour noir dès que le bras pliait
+      const z=g.attributes.zn.array,L=[],M=[3];for(const k of[0,1]){const b=this.ix[k].array;for(let i=0;i<b.length;i+=3)if(M.includes(Math.round(z[b[i]]))===(k===0))L.push(b[i],b[i+1],b[i+2])}this.ix[1]=new THREE.BufferAttribute(new Uint16Array(L),1)}
+    this.N0=N0;N0.flipY=true;N0.anisotropy=4;N0.needsUpdate=true;
     this.names=D.bones;this.rest={};this.bones=D.bones.map(b=>{const o=new THREE.Bone();o.matrixAutoUpdate=false;const a=v(...D.rest[b][0]),t=v(...D.rest[b][1]);
       const m=this.basis(a,t,v(0,b.startsWith('ft')?1:0,b.startsWith('ft')?0:1));this.rest[b]={a,t,len:a.distanceTo(t)};o.userData.inv=m.clone().invert();return o});for(const s of'LR')this.bones[D.bones.indexOf('fg'+s)].userData.inv=new THREE.Matrix4();
     this.skel=new THREE.Skeleton(this.bones,this.bones.map(b=>b.userData.inv));
     const m=heroMat(TENUES[0],N0);
-    this.mesh=new THREE.SkinnedMesh(g,m);this.mesh.frustumCulled=false;this.mesh.bind(this.skel,new THREE.Matrix4());this.skel.computeBoneTexture();{const t=new THREE.Matrix4();this.skel.update=()=>{for(let i=0;i<17;i++)t.multiplyMatrices(this.bones[i].matrixWorld,this.skel.boneInverses[i]).toArray(BONES.value,i*16)}}
+    this.mesh=new THREE.SkinnedMesh(g,m);this.mesh.frustumCulled=false;this.mesh.bind(this.skel,new THREE.Matrix4());this.skel.computeBoneTexture();{const t=new THREE.Matrix4();this.skel.update=()=>{for(let i=0;i<17;i++)t.multiplyMatrices(this.bones[i].matrixWorld,this.skel.boneInverses[i]).toArray(BONES.value,i*16);vrilles(BONES.value)}}
     this.skel.boneInverses=this.bones.map(b=>b.userData.inv);scene.add(this.mesh);
     this.board=new THREE.Mesh(this.boardGeo(),paint({roughness:.16,side:THREE.DoubleSide},DECK));this.board.matrixAutoUpdate=false;this.board.frustumCulled=false;scene.add(this.board);
     // traits d'encre du surfeur et de la planche
     this.ink=new THREE.SkinnedMesh(g,inkMat(1,1));this.ink.bind(this.skel,new THREE.Matrix4());this.binK=new THREE.Mesh(this.board.geometry,inkMat(0));this.binK.matrixAutoUpdate=false;this.binK.matrix=this.board.matrix;this.hat=new THREE.Mesh(new THREE.BufferGeometry(),inkMat(3));this.hinK=new THREE.Mesh(this.hat.geometry,inkMat(3));for(const o of[this.hat,this.hinK]){o.matrixAutoUpdate=false;o.visible=false}this.hinK.matrix=this.hat.matrix;for(const o of[this.ink,this.binK,this.hat,this.hinK]){o.frustumCulled=false;scene.add(o)}this.skel.boneInverses=this.bones.map(b=>b.userData.inv);
     this.tt=new THREE.Mesh(this.twinGeo(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.22,side:THREE.DoubleSide}));this.tt.matrixAutoUpdate=false;this.tt.frustumCulled=false;scene.add(this.tt);
     const hg=new THREE.CylinderGeometry(1,1.02,.20,24,1,true);this.har=new THREE.Mesh(hg,new THREE.MeshStandardMaterial({color:0x0c1114,roughness:.7,side:THREE.DoubleSide}));this.har.matrixAutoUpdate=false;this.har.frustumCulled=false;scene.add(this.har);this.hip=v(0,0,0);this.kiting=false;
-    this.M=new THREE.Matrix4();this.P={crouch:.35,twist:.5,lean:0,fwd:.35,f:v(.1,.9,.75),b:v(.2,.95,-.75),grab:0,tuck:0,lie:0,af:0,ab:0,sz:0,fl:0,kl:0,kr:0,lz:0,po:0,pad:0,rl:0,nz:1};this.k=1.12;
+    this.M=new THREE.Matrix4();this.P={crouch:.35,twist:.5,lean:0,fwd:.35,f:v(.1,.9,.75),b:v(.2,.95,-.75),grab:0,tuck:0,lie:0,af:0,ab:0,sz:0,px:0,hy:0,kd:0,hf:0,hb:0,te:0,zf:.35,zb:-.38,fl:0,kl:0,kr:0,lz:0,po:0,pad:0,rl:0,nz:1};this.k=1.12;
   }
   basis(a,b,pole){const y=b.clone().sub(a).normalize(),z=pole.clone().addScaledVector(y,-pole.dot(y));if(z.lengthSq()<1e-6)z.set(0,1,0).addScaledVector(y,-y.y);z.normalize();const x=y.clone().cross(z);return new THREE.Matrix4().makeBasis(x,y,z).setPosition(a)}
   boardGeo(){const L=1.88,W=.262,n=24,m=9,P=[],T=[],I=[],R=(n+1)*m;
@@ -2733,25 +2769,56 @@ class Surfer{
   swing(b,par,a,t){const Q=THREE.Quaternion,q0=n=>new Q().setFromRotationMatrix(this.bones[n].userData.inv).invert(),i=this.names.indexOf(b),k=this.names.indexOf(par);
     const q=this.q[par].clone().multiply(q0(k).invert()).multiply(q0(i)),y=v(0,1,0).applyQuaternion(q),d=t.clone().sub(a).normalize();q.premultiply(new Q().setFromUnitVectors(y,d));this.q[b]=q;
     this.bones[i].matrixWorld.copy(this.M).multiply(new THREE.Matrix4().makeRotationFromQuaternion(q).setPosition(a))}
+  // Bras entier, comme un vrai : l'épaule accompagne, le coude ne se verrouille jamais et plie du côté de son articulation, l'avant-bras tourne pour poser la paume, le poignet traîne.
+  // ser : 1 si la main tient quelque chose (elle doit y être exactement), 0 si le bras est libre. te : bras volontairement tendu.
+  bras(s,sh,t,pole,T,dt,cfo,up,ser,te){const Q=THREE.Quaternion,R=this.rest,A=R['ua'+s],B=R['fa'+s],la=A.len+B.len,H=!!T.hands,W=this.bw||(this.bw={}),w=W[s]||(W[s]={});
+    if(!H){const ou=cfo.clone().cross(up).multiplyScalar(s==='R'?1:-1),d=t.clone().sub(sh),n=d.length()||1e-4,k=cl((n/la-.5)/.5)*(1-.6*ser);sh.addScaledVector(up,k*.045*cl(d.dot(up)/n)-k*.012*cl(-d.dot(up)/n)).addScaledVector(cfo,k*.032*cl(d.dot(cfo)/n,-.4,1)).addScaledVector(ou,k*.014*cl(d.dot(ou)/n));
+      d.copy(t).sub(sh);const m=d.length()||1e-4,mx=la*.985,x=Math.hypot(m,la*.28*(1-.7*ser))/mx,p=mix(mix(5,9,cl(te||0)),26,ser);t=sh.clone().addScaledVector(d,mx*x/Math.pow(1+Math.pow(x,p),1/p)/m);
+      const ax=t.clone().sub(sh).normalize(),pj=q=>q.addScaledVector(ax,-q.dot(ax)); // seul compte le côté où part le coude : on le suit autour du bras, sans demi-tour brusque
+      pole=pj(pole.clone().normalize());{const l=pole.length();if(w.p)pj(w.p).normalize();if(l<.35&&w.p)pole.lerp(w.p,1-l/.35);pole.normalize()}if(w.p){const c=w.p.dot(pole),a=Math.acos(cl(c,-1,1));if(c<-.9)pole.addScaledVector(ou,.6).normalize();pole=w.p.lerp(pole,Math.min(1-Math.exp(-dt*(13+14*ser)),13*dt/(a+.01))).normalize()}w.p=pole.clone()}
+    const[el,wr]=this.ik(sh,t,A.len,B.len,pole),u=el.clone().sub(sh).normalize(),f=wr.clone().sub(el).normalize();
+    this.swing('ua'+s,'chest',sh,el);
+    // le pli du coude, à l'avant du bras au repos, regarde du côté où l'avant-bras se plie
+    const pli=v(0,0,1).applyQuaternion(this.q['ua'+s].clone().multiply(new Q().setFromRotationMatrix(new THREE.Matrix4().extractRotation(this.bones[this.names.indexOf('ua'+s)].userData.inv)))),b=f.clone().addScaledVector(u,-f.dot(u)),bl=b.length();
+    let th=0;if(bl>.02){pli.addScaledVector(u,-pli.dot(u)).normalize();b.multiplyScalar(1/bl);th=Math.atan2(pli.clone().cross(b).dot(u),pli.dot(b))}
+    const wt=cl((bl-.05)/.25);th=cl(th,-1.75,1.75)*wt*wt*(3-2*wt);this.tour('ua'+s,sh,u,th);
+    this.swing('fa'+s,'ua'+s,el,wr);const qf=this.q['fa'+s].clone();
+    if(H){const hd=f.clone();hd.y-=.18;this.swing('hand'+s,'fa'+s,wr,wr.clone().add(hd));return}
+    // poignet : relâché, il traîne derrière le mouvement, puis rattrape
+    const rel=f.clone();rel.y+=-.16+.10*Math.sin((this.tm=(this.tm||0)+dt*.5)*1.7+(s==='R'?0:2));rel.normalize();const hd=w.h?w.h.lerp(rel,1-Math.exp(-dt*(9+16*ser))).normalize():(w.h=rel.clone());{const c=hd.dot(f);if(c<.70)hd.copy(f.clone().multiplyScalar(.70).addScaledVector(hd.clone().addScaledVector(f,-c).normalize(),.714))}
+    this.swing('hand'+s,'fa'+s,wr,wr.clone().add(hd));
+    // paume : vers l'eau quand le bras est ouvert, vers la cuisse quand il pend. La moitié de la rotation se fait dans l'avant-bras.
+    const ou=cfo.clone().cross(up).multiplyScalar(s==='R'?1:-1),ha=cl(-f.y),qh=this.q['hand'+s],pa=v(0,-1,0).applyQuaternion(qh.clone().multiply(new Q().setFromRotationMatrix(new THREE.Matrix4().extractRotation(this.bones[this.names.indexOf('hand'+s)].userData.inv)))),vi=v(0,-1,0).addScaledVector(ou,-.25-1.1*ha).addScaledVector(cfo,-.25);
+    pa.addScaledVector(hd,-pa.dot(hd)).normalize();vi.addScaledVector(hd,-vi.dot(hd));let al=vi.length()>.12?Math.atan2(pa.clone().cross(vi.normalize()).dot(hd),pa.dot(vi)):0;al=1.25*Math.tanh(al/1.25);
+    w.a=(w.a??al)+(al-(w.a??al))*(1-Math.exp(-dt*9));this.tour('hand'+s,wr,hd,w.a);this.q['fa'+s]=qf;this.tour('fa'+s,el,f,w.a*.5)}
+  // tourne un os déjà posé autour de son propre axe
+  tour(b,a,ax,th){const q=this.q[b].premultiply(new THREE.Quaternion().setFromAxisAngle(ax,th));this.bones[this.names.indexOf(b)].matrixWorld.copy(this.M).multiply(new THREE.Matrix4().makeRotationFromQuaternion(q).setPosition(a))}
   // les quatre doigts se referment ensemble autour des jointures : k de 0 (souples) à 1 (serrés sur la planche)
   fist(s,k){const h=this.bones[this.names.indexOf('hand'+s)],o=this.bones[this.names.indexOf('fg'+s)],a=this.rest['fg'+s].a;
     o.matrixWorld.copy(h.matrixWorld).multiply(h.userData.inv).multiply(new THREE.Matrix4().makeTranslation(a.x,a.y,a.z)).multiply(new THREE.Matrix4().makeRotationZ((s==='L'?-1:1)*k*.95)).multiply(new THREE.Matrix4().makeTranslation(-a.x,-a.y,-a.z))}
   set(b,a,t,pole){const o=this.bones[this.names.indexOf(b)];o.matrixWorld.copy(this.M).multiply(this.basis(a,t,pole))}
   // Figure en cours (tricks.js) : pose complète O, mêlée à la pose de vol selon ow. D'une figure à l'autre, tout glisse sans saut. Rend le repère de la planche seule.
-  pose(T,dt){const o=T.o,w=o?T.ow:0,O=this.O||(this.O={}),k=(this.ow||0)<.02?1:1-Math.exp(-dt*20);this.ow=w>(this.ow||0)?w:mix(this.ow||0,w,1-Math.exp(-dt*30));if(this.ow<.004){this.ow=0;return null}
+  pose(T,dt){const o=T.o,w=o?T.ow:0,O=this.O||(this.O={}),k=(this.ow||0)<.02?1:1-Math.exp(-dt*20);this.ow=w>(this.ow||0)?w:mix(this.ow||0,w,1-Math.exp(-dt*17));if(this.ow<.004){this.ow=0;return null}
     if(o){const D=OD;for(const n in D){const q=o[n]||D[n];if(!O[n])O[n]=q.clone();else O[n].lerp(q,k)}for(const[n,a]of[['hR',o.R],['hL',o.L],['gR',o.kR],['gL',o.kL],['hf',o.ft],['jR',o.eR],['jL',o.eL]])O[n]=mix(O[n]||0,a?1:0,k);for(const n of['af','ab'])O[n]=mix(O[n]||0,o[n]||0,k)}
     const q=O.be,u=this.ow;return new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(q.x*u,q.y*u,q.z*u)).setPosition(O.bp.x*u,O.bp.y*u,O.bp.z*u)}
   // M : repère de la planche (x gauche, y haut, z nez). T : pose visée
-  update(M,T,dt,time){const P=this.P,k=1-Math.exp(-dt*9),legs=T.legSpeed?1-Math.exp(-dt*T.legSpeed):k;for(const n of['crouch','twist','lean','fwd','grab','tuck','af','ab','sz','fl','kl','kr','lz','po','pad','rl'])P[n]+=((T[n]??0)-P[n])*(n==='crouch'||n==='tuck'?legs:k);// Se lever en quatre temps : allongé, bras tendus poitrine haute, accroupi mains sur le pont, debout. e : avancement, 0 couché, 1 debout.
+  update(M,T,dt,time){if(this.jupe&&T.crouch>.90)T.crouch=.90; // le drapé du fantôme et de la statue se déchire au-delà
+    const P=this.P,k=1-Math.exp(-dt*9),PV=P.V||(P.V={});for(const n of['crouch','twist','lean','fwd','grab','tuck','af','ab','sz','fl','kl','kr','lz','po','pad','rl','px','hy','kd','hf','hb','te']){const to=T[n]??0,x=P[n]-to,V0=PV[n]||0;if(VIF[n]&&!T.hands){const w=VIF[n],z=.62,wd=w*Math.sqrt(1-z*z),e=Math.exp(-z*w*dt),c=Math.cos(wd*dt),s=Math.sin(wd*dt);P[n]=to+e*(x*c+(V0+z*w*x)/wd*s);PV[n]=e*(V0*c-(z*w*V0+w*w*x)/wd*s)}
+      else{const w=(n==='crouch'||n==='tuck'?T.legSpeed||9:9)*2,e=Math.exp(-w*dt),q=(V0+w*x)*dt;P[n]=to+(x+q)*e;PV[n]=(V0-w*q)*e}} // ressort amorti : le mouvement démarre et s'arrête en douceur
+    // Se lever en quatre temps : allongé, bras tendus poitrine haute, accroupi mains sur le pont, debout. e : avancement, 0 couché, 1 debout.
     // Se recoucher suit le même chemin à l'envers. wp : appui sur les bras, ws : accroupi, wh : mains posées sur la planche.
     let wp=0,ws=0,wh=0,ft=0;{const S=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},l=P.lq||0,d=Math.min(dt,.05)/(T.lie?.70:.92);P.lq=l+Math.max(-d,Math.min(d,(T.lie||0)-l));const e=1-P.lq;P.lie=1-S(.16,.70,e);wp=S(0,.38,e)*(1-S(.30,.72,e));ws=S(.24,.66,e)*(1-S(.54,1,e));wh=S(0,.26,e)*(1-S(.52,.94,e));ft=S(.20,.70,e)*(1-S(.20,.70,e))*4;
       // les étapes se chevauchent, et un filtre lisse le tout tant que ça bouge ; rf : sa raideur, qui remonte ensuite jusqu'à ne plus rien retenir
       P.rf=e>0&&e<1||P.lq!==l?11:Math.min(400,(P.rf||400)*Math.exp(dt*7))}
     const kf=P.rf<300?1-Math.exp(-Math.min(dt,.05)*P.rf):1,Z=P.Z||(P.Z={}),sm=(n,x)=>{const q=Z[n];if(!q||kf===1){Z[n]=(q||v(0,0,0)).copy(x);return x}q.lerp(x,kf);return x.copy(q)};
-    P.nz+=((T.nz||1)-P.nz)*(T.hands?1:k);const nz=P.nz,L=P.lie;if(!T.hands){const h=Math.min(dt,.033),V=this.hv||(this.hv={f:v(0,0,0),b:v(0,0,0)});for(const n of['f','b']){V[n].addScaledVector(T[n].clone().sub(P[n]),112*h).multiplyScalar(Math.exp(-10.5*h));P[n].addScaledVector(V[n],h);if(T.pad>.01){P[n].lerp(T[n],T.pad*(1-Math.exp(-h*26)));V[n].multiplyScalar(1-T.pad)}}}else this.hv=null;
+    P.nz+=((T.nz||1)-P.nz)*(T.hands?1:k);const nz=P.nz,L=P.lie;
+    // quand la planche tourne, les mains gardent un peu leur place dans l'air : elles traînent, puis reviennent
+    if(!T.hands&&dt>0){const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(M));if(this.qM){const d=q.clone().invert().multiply(this.qM),a=2*Math.acos(Math.min(1,Math.abs(d.w)));if(a>1e-4&&a<.35){const i=new THREE.Quaternion().slerp(d.w<0?new THREE.Quaternion(-d.x,-d.y,-d.z,-d.w):d,.42*(1-L)*(1-(T.pad||0))*(1-ss(.06,.20,a*.0166/Math.max(dt,.004))));for(const n of['f','b']){P[n].y-=.8;P[n].applyQuaternion(i);P[n].y+=.8}}}(this.qM||(this.qM=new THREE.Quaternion())).copy(q)}
+    if(!T.hands){const h=Math.min(dt,.033),V=this.hv||(this.hv={f:v(0,0,0),b:v(0,0,0)});for(const n of['f','b']){V[n].addScaledVector(T[n].clone().sub(P[n]),112*h).multiplyScalar(Math.exp(-10.5*h));P[n].addScaledVector(V[n],h);if(T.pad>.01){P[n].lerp(T[n],T.pad*(1-Math.exp(-h*26)));V[n].multiplyScalar(1-T.pad)}}}else this.hv=null;
     const sq=cl(T.sq||0,-.38,.38),kx=1.12*(1-sq*.55),ky=1.12*(1+sq);this.M.copy(M).scale(v(kx,ky,1.12*(1-sq*.25)));this.board.matrix.copy(this.M);const B=this.pose(T,dt),O=this.O,ow=this.ow;if(B)this.board.matrix.multiply(B);if(T.br||T.by)this.board.matrix.multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0,T.by||0,T.br||0)));this.tt.matrix.copy(this.M);
-    const R=this.rest,F=v(1,0,0),wob=Math.sin(time*2.3)*.015;
-    const hy=.90-.44*P.crouch-.20*P.tuck+.10*P.fl,pel=v(-.10*P.crouch-.05+P.lean*.22-(T.back||0),hy+.06,-.04+wob+P.sz);
+    const R=this.rest,ha=Math.max(P.twist-.60,Math.min(P.twist+.60,P.hy)),F=v(Math.cos(ha),0,nz*Math.sin(ha)),wob=T.zf===undefined?Math.sin(time*2.3)*.015:0;
+    P.zf+=((T.zf??.35)-P.zf)*(T.zf===undefined?k:1);P.zb+=((T.zb??-.38)-P.zb)*(T.zb===undefined?k:1);
+    const hy=.90-.44*P.crouch-.20*P.tuck+.10*P.fl,pel=v(-.10*P.crouch-.05+P.lean*.22-(T.back||0)+P.px,hy+.06,-.04+wob+P.sz);
     const up=v(.30+P.fwd*.9+P.lean*.55-(T.back||0)*1.6,1,nz*(.10+P.twist*.10+P.lz)).normalize();
     const cf=v(Math.cos(P.twist),0,nz*Math.sin(P.twist));
     // couché : bassin sur la planche, buste vers le nez, ventre en bas
@@ -2761,7 +2828,8 @@ class Surfer{
     const pt=pel.clone().addScaledVector(up.clone().lerp(v(0,1,0),.4*(1-L)).normalize(),R.pel.len);
     const pb=this.basis(pel,pt,F),pd=pt.clone().sub(pel).normalize();
     const nk=pt.clone().addScaledVector(up,R.chest.len);const cb=this.basis(pt,nk,cfo);
-    const hdir=up.clone().lerp(v(0,1,0),.6+.1*L).normalize(),hf=T.look?T.look:v(.45*(1-L),-.12+.24*L,.9*nz*(1-L)+L);if(ow>.002)hf.lerp(O.lk,ow);
+    const uw=v(0,1,0).applyQuaternion(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(M)).invert()),hdir=up.clone().lerp(v(0,1,0).lerp(uw,T.hands?0:.5*(1-L)*ss(.35,.75,uw.y)),.6+.1*L).normalize(), // la tête reste d'aplomb sur l'horizon
+     hf=T.look?(P.lk=(P.lk||T.look.clone()).lerp(T.look,1-Math.exp(-dt*15))).clone():(P.lk=null)||v(.45*(1-L),-.12+.24*L,.9*nz*(1-L)+L);if(ow>.002)hf.lerp(O.lk,ow);if(L<.5){const a=Math.atan2(hf.z,hf.x),b=Math.atan2(cfo.z,cfo.x);let q=a-b;while(q>Math.PI)q-=6.28318;while(q<-Math.PI)q+=6.28318;const m=1.15;if(Math.abs(q)>m){const n=b+Math.sign(q)*(m+.12*Math.tanh((Math.abs(q)-m)*2)),l=Math.hypot(hf.x,hf.z);hf.x=Math.cos(n)*l;hf.z=Math.sin(n)*l}}
     const hb=nk.clone().addScaledVector(hdir,.06).addScaledVector(cfo,.006);this.q={chest:new THREE.Quaternion().setFromRotationMatrix(cb)};
     this.hip.copy(pel).add(v(.10,.10,0)).applyMatrix4(this.M);if(this.kiting){const hm=this.basis(pel.clone().addScaledVector(pd,.15),pt.clone().addScaledVector(pd,.15),F);this.har.matrix.copy(this.M).multiply(hm).multiply(new THREE.Matrix4().makeTranslation(0,-.03,.016)).scale(v(.163,.62,.117))}
     if(T.hands)T.hands(this,P);
@@ -2769,28 +2837,34 @@ class Surfer{
     const pI=new THREE.Matrix4().extractRotation(this.basis(R.pel.a,R.pel.t,v(0,0,1))).invert(),cI=new THREE.Matrix4().extractRotation(this.basis(R.chest.a,R.chest.t,v(0,0,1))).invert();
     const at=(o,B,I,ra,p)=>o.clone().add(p.clone().sub(ra).applyMatrix4(I).applyMatrix4(new THREE.Matrix4().extractRotation(B)));
     // pied droit devant (goofy, face à la vague) : D = avant, G = arrière
-    for(const[s,fz,kz]of[['R',.35,.30],['L',-.38,.46]]){const hip=at(pel,pb,pI,R.pel.a,R['th'+s].a),an=v(-.06,R['sh_'+s].t.y+.028+P.fl*.26,fz),kk=s==='R'?P.kr:P.kl,ks=Math.sign(fz);if(kk>.002)an.lerp(v(-.30,.70+.03*Math.sin(time*5),ks*.88),kk);if(L>.002)an.lerp(v(s==='R'?-.10:.10,.185+.035*P.pad*Math.sin((T.kick||0)*2+(s==='R'?0:3.1)),-.83-.22*wp),L);if(ft>.002)an.y+=ft*(s==='R'?.13:.07);if(B)an.applyMatrix4(B);if(ow>.002)an.lerp(O[s],ow*O['h'+s]);sm('a'+s,an);const kp=v(1-L,.15*(1-L)-L,kz*(1-L));if(ow>.002)kp.lerp(O['k'+s],ow*O['g'+s]);
+    const wn=cl(.5+nz*.5); // 1 pied droit devant, 0 planche inversée : avant et arrière s'échangent en fondu
+    for(const[s,fz,kz,ul,ar]of[['R',mix(-P.zb,P.zf,wn),.30,mix(T.ub||0,T.uf||0,wn),1-wn],['L',mix(-P.zf,P.zb,wn),.46,mix(T.uf||0,T.ub||0,wn),wn]]){const hip=at(pel,pb,pI,R.pel.a,R['th'+s].a),an=v(-.06,R['sh_'+s].t.y+.028+P.fl*.26+ul,fz),tal=mix(.018,.075,ar)*Math.max(0,Math.min(1,(P.crouch-mix(1.05,.82,ar))/.38))*(1-L)*(1-ow)*(T.hands?0:1);an.y+=tal;an.x+=tal*.45;const kk=s==='R'?P.kr:P.kl,ks=Math.sign(fz);if(kk>.002)an.lerp(v(-.30,.70+.03*Math.sin(time*5),ks*.88),kk);if(L>.002)an.lerp(v(s==='R'?-.10:.10,.185+.035*P.pad*Math.sin((T.kick||0)*2+(s==='R'?0:3.1)),-.83-.22*wp),L);if(ft>.002)an.y+=ft*(s==='R'?.13:.07);if(B)an.applyMatrix4(B);if(ow>.002)an.lerp(O[s],ow*O['h'+s]);sm('a'+s,an);const kp=v(1-L,.15*(1-L)-L,kz*(1-L));const kd=P.kd*ar*(1-L)*(this.jupe?.18:1);if(kd>.01)kp.lerp(v(.62,-.55,1.15*nz),kd);if(ow>.002)kp.lerp(O['k'+s],ow*O['g'+s]);
       let[kn,a2]=this.ik(hip,an,R['th'+s].len,R['sh_'+s].len,kp);
       // couché ou en train de se relever : le genou part du côté où il va une fois debout, plutôt que de traverser la planche
       if((L>.002||wp>.002)&&kn.y<.10){const o=v(1,0,0),p0=kp.clone();let a=0,b=1;for(let i=0;i<7;i++){const m=(a+b)/2;kp.copy(p0).normalize().lerp(o,m);[kn,a2]=this.ik(hip,an,R['th'+s].len,R['sh_'+s].len,kp);if(kn.y<.10)a=m;else b=m}}
       if(kf<1){sm('k'+s,kp.normalize());[kn,a2]=this.ik(hip,an,R['th'+s].len,R['sh_'+s].len,kp)}else Z['k'+s]?.copy(kp).normalize();this.set('th'+s,hip,kn,kp);this.set('sh_'+s,kn,a2,kp);
-      const td=v(.165,-.065,s==='R'?.095:.02).lerp(v(s==='R'?-.02:.02,-.135,-.125),L),tu=v(0,1,0).lerp(kn.clone().sub(a2).normalize(),L);if(B){const q=new THREE.Matrix4().extractRotation(B);td.applyMatrix4(q);tu.applyMatrix4(q)}if(ow>.002&&O.hf>.01){const q=ow*O.hf;td.lerp(O.ft.clone().multiplyScalar(.2),q);tu.lerp(kn.clone().sub(hip).add(kp).normalize(),q)}const to=a2.clone().add(td);
+      const td=v(.165,-.065-tal*.95,s==='R'?.095:.02).lerp(v(s==='R'?-.02:.02,-.135,-.125),L),tu=v(0,1,0).lerp(kn.clone().sub(a2).normalize(),L);if(B){const q=new THREE.Matrix4().extractRotation(B);td.applyMatrix4(q);tu.applyMatrix4(q)}if(ow>.002&&O.hf>.01){const q=ow*O.hf;td.lerp(O.ft.clone().multiplyScalar(.2),q);tu.lerp(kn.clone().sub(hip).add(kp).normalize(),q)}const to=a2.clone().add(td);
       // le dessus du pied regarde toujours vers le tibia : debout vers le haut, couché vers la planche, talon en l'air
       this.set('ft'+s,a2,to,sm('d'+s,tu))}
     for(const s of['R','L']){const sh=at(pt,cb,cI,R.chest.a,R['ua'+s].a);let t=(s==='R'?P.f:P.b).clone();if(!T.hands)t.y+=((hy-.75)*.8+Math.sin(time*3+(s==='R'?0:2))*.02)*(1-(s==='R'?P.af:P.ab))*(1-P.pad);
-      if(s==='L')t.lerp(v(.27,.05,.02),P.grab);
+      const av=s===(nz<0?'L':'R');const gw=T.zf===undefined?+(s==='L'):s==='L'?wn:1-wn,gb=P.grab*gw;t.lerp(v(.27,.05,.02*nz),gb);
+      // main à la tête : 1 dans les cheveux ou sur la nuque, 2 en visière
+      const mt=(av?P.hf:P.hb)*Math.min(1,Math.abs(nz)*2);if(mt>.004){const c=av?T.thf||P.cf:T.thb||P.cb;if(av)P.cf=c;else P.cb=c;const hx=hf.clone().addScaledVector(hdir,-hf.dot(hdir)).normalize(),so=hdir.clone().cross(hx).multiplyScalar(s==='R'?-1:1),u=T.bk?Math.min(1,Math.max(0,(T.bk-.35)/1.1)):1;
+        t.lerp(c===2?hb.clone().addScaledVector(hdir,.165).addScaledVector(hx,.150).addScaledVector(so,.085):hb.clone().addScaledVector(hdir,.165+.07*Math.sin(Math.PI*u)-.06*u).addScaledVector(hx,.10-.235*u).addScaledVector(so,.105),mt)}
       if(wh>.002)t.lerp(v(s==='R'?-.20:.20,.075,.36-.10*ws),wh);
       if(ow>.002){const h=s==='R'?O.f:O.b,q=s==='R'?O.af:O.ab,m=h.clone();if(B&&q>.01)m.lerp(h.clone().applyMatrix4(B),q);t.lerp(m,ow)}if(!T.hands)sm('h'+s,t);let pole;if(T.hands){pole=s==='R'?v(-.35,-.9,.05):v(-.45,-.9,.05)}else{
         // repère du buste : fw devant, ou vers l'extérieur de ce bras. L'épaule ne passe presque pas derrière le dos, le coude pointe vers le bas et l'arrière.
-        const fw=cfo,ou=cfo.clone().cross(up).multiplyScalar(s==='R'?1:-1),d=t.clone().sub(sh),n=d.length()||1,free=(1-L)*(1-wh)*(1-ow),g=s==='R'?P.af:P.ab,lo=(-.18-.40*g)*n,a=d.dot(fw),c=d.dot(ou),co=(-.45-.4*g)*n;
+        const fw=cfo,ou=cfo.clone().cross(up).multiplyScalar(s==='R'?1:-1),d=t.clone().sub(sh),n=d.length()||1,free=(1-L)*(1-wh)*(1-ow)*(1-mt),g=s==='R'?P.af:P.ab,lo=(-.18-.40*g)*n,a=d.dot(fw),c=d.dot(ou),co=(-.45-.4*g)*n;
         if(free>.01){if(a<lo)d.addScaledVector(fw,(lo-a)*free);if(c<co)d.addScaledVector(ou,(co-c)*free);t.copy(sh).addScaledVector(d.normalize(),n)}
-        pole=fw.clone().multiplyScalar(-.55).addScaledVector(up,-.80).addScaledVector(ou,.40+.7*P.po+.5*wh);if(ow>.002&&O['j'+s]>.01)pole.lerp(O['e'+s],ow*O['j'+s]);if(L>.002)pole.lerp(v(s==='R'?-.8:.8,.75,-.25),L*(1-wh))}
-      const[el,wr]=this.ik(sh,t,R['ua'+s].len,R['fa'+s].len,pole);this.swing('ua'+s,'chest',sh,el);this.swing('fa'+s,'ua'+s,el,wr);const hd=wr.clone().sub(el).normalize();hd.y-=.18;this.swing('hand'+s,'fa'+s,wr,wr.clone().add(hd));this.fist(s,T.hands?1.1:Math.max(s==='R'?P.af:Math.max(P.ab,P.grab),ow&&ow*(s==='R'?O.af:O.ab)))}
+        // Le coude suit la main comme chez nous : bras pendant, il regarde derrière ; tendu devant, il regarde le sol ; levé, il s'ouvre sur le côté. V : il part avant la main.
+        const m=d.length()||1,A=d.dot(fw)/m,H=d.dot(up)/m,C=d.dot(ou)/m,X=x=>Math.max(0,x),Vv=this.hv?.[s==='R'?'f':'b'];
+        pole=fw.clone().multiplyScalar(-(.35+.65*X(-H)+.55*X(C)-.30*X(A))).addScaledVector(up,-(.28+.90*X(A)+.38*X(C)-.30*X(H))).addScaledVector(ou,.22+.50*P.po+.75*X(H)+.25*X(-C)+.5*wh);if(Vv)pole.addScaledVector(Vv,Math.min(.10,.35/(Vv.length()+.01)));if(mt>.004)pole.lerp(ou.clone().addScaledVector(up,.10).addScaledVector(fw,.25),mt);if(ow>.002&&O['j'+s]>.01)pole.lerp(O['e'+s],ow*O['j'+s]);if(L>.002)pole.lerp(v(s==='R'?-.8:.8,.75,-.25),L*(1-wh))}
+      this.bras(s,sh,t,pole,T,dt,cfo,up,Math.max(s==='R'?P.af:P.ab,gb,ow&&ow*(s==='R'?O.af:O.ab),Math.min(1,wh*2.5),L,mt*.7),P.te);this.fist(s,T.hands?1.1:Math.max(.13+.07*Math.sin(time*.9+(s==='R'?0:2)),s==='R'?P.af:P.ab,gb,ow&&ow*(s==='R'?O.af:O.ab)))}
   }
   // 6 000 triangles en Ultra, 2 200 ailleurs : à trois mètres, on ne voit pas la différence
   fin(b=this.hi){this.hi=b;for(const k in this.gK||{})this.gK[k].setIndex(this.gK[k].userData.ix[b?0:1]);if(!this.gK)this.mesh.geometry.setIndex(this.ix[b?0:1])}
   // costume complet : corps moulant ou absent, et un maillage souple par-dessus
-  costume(t,fin=this.hi?1:.6){for(const o of this.cos||[])this.mesh.parent.remove(o);this.cos=[];const g=t.x||PIECES[t.id]?cosGeo(t.id,this,fin):null;this.mesh.geometry=this.ink.geometry=corps(this,MOI.f,!!g);this.cx=!!g;if(!g){hCut(HCUT,this.hk);return}hCut(HCUT,{cut:t.cut||[9,0]},1);
+  costume(t,fin=this.hi?1:.6){for(const o of this.cos||[])this.mesh.parent.remove(o);this.cos=[];const g=t.x||PIECES[t.id]?cosGeo(t.id,this,fin):null;this.mesh.geometry=this.ink.geometry=corps(this,MOI.f,!!g);this.cx=!!g;this.jupe=t.id==='t-fantome'||t.id==='t-statue';if(!g){hCut(HCUT,this.hk);return}hCut(HCUT,{cut:t.cut||[9,0]},1);
     for(const m of[pieceMat(0,1),encreP(1),...(g.userData.tr?[pieceMat(1,1)]:[])]){const o=new THREE.SkinnedMesh(g,m);o.bind(this.skel,new THREE.Matrix4());o.frustumCulled=false;this.mesh.parent.add(o);this.cos.push(o)}this.skel.boneInverses=this.bones.map(b=>b.userData.inv);
     if(t.nu)this.mesh.material=this.ink.material=Surfer.RIEN||(Surfer.RIEN=new THREE.MeshBasicMaterial({visible:false}));else this.ink.material=inkMat(1,t.sm?2:0)}
   // change de tenue
@@ -2985,10 +3059,12 @@ const VENTC='if(zn>5.2&&zn<5.5){float w=clamp((1.86-rest.y)/.36,0.,1.);transform
 const HERO=new Map();
 // Une matière par tenue. rest = 1 pour le mannequin des coffres, déjà posé, qui garde sa pose de repos à part.
 // ami : ses os et sa coupe de cheveux à lui, dans une matière à part. Le programme de la puce reste le même.
+// Bras nus : le bout du buste rentre sous le haut du bras, et le bras commence un peu plus haut. Sans ça, le bord de manche fait une marche sur la peau.
+const MANCHE='{float a_=abs(rest.x);if(zn<.5)transformed.yz=mix(transformed.yz,vec2(1.418,-.034),.18*smoothstep(.27,.335,a_));else if(zn>2.5&&zn<3.5)transformed.x-=sign(rest.x)*.028*(1.-smoothstep(.315,.40,a_));}';
 function heroMat(t,N,rest=0,ami,moi=MOI){const fe=moi.f,kp=t.id+rest+fe,k=kp+moi.p,rs=1,C=ami?ami.HM||(ami.HM=new Map()):HERO;let m=C.get(k);if(m)return m;const tt=teintePerso(t,moi),un={uTm:SKT,uRim:RIM,uHat:ami?ami.hc:rest?HCUTD:HCUT};for(const[u,c]of[['uSk','sk'],['uSh','sh'],['uHa','ha'],['uHh','hh'],['uA','a'],['uB','b'],['uC_','c'],['uD','d2']])un[u]={value:new THREE.Color(tt[c])};
   // bras très plié : des triangles du coude se retournent. On les dessine quand même (deux faces), mais seulement ceux dont le relief regarde vers nous, éclairés comme les autres
   m=new THREE.MeshStandardMaterial({normalMap:N,roughness:1,side:THREE.DoubleSide});m.customProgramCacheKey=()=>'hero'+kp;
-  m.onBeforeCompile=s=>{flat(s);if(!rest)bonesIn(s,ami?.bn);Object.assign(s.uniforms,un);s.vertexShader='attribute float zn;varying float vZ;varying vec3 vRest;\n'+(rs?'attribute vec3 rest;\n':'')+(fe&&!rest?'uniform float uTm;uniform vec3 uHat;\n':'')+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvZ=zn;vRest='+(rs?'rest':'position')+';'+(fe&&!rest?VENTC:''));
+  m.onBeforeCompile=s=>{flat(s);if(!rest)bonesIn(s,ami?.bn);Object.assign(s.uniforms,un);s.vertexShader='attribute float zn;varying float vZ;varying vec3 vRest;\n'+(rs?'attribute vec3 rest;\n':'')+(fe&&!rest?'uniform float uTm;uniform vec3 uHat;\n':'')+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvZ=zn;vRest='+(rs?'rest':'position')+';'+(fe&&!rest?VENTC:'')+(!rest&&nuT(t)?MANCHE:''));
    s.fragmentShader='#undef DOUBLE_SIDED\n'+(fe?'#define FEM\n':'')+'#define uK '+t.p+'\nuniform float uRim;\n'+HF_+s.fragmentShader
     .replace('#include <normal_fragment_maps>','if(!gl_FrontFacing&&dot(normal,normalize(vViewPosition))<.02)discard;vec3 nG=normal;{vec4 nr=texture2D(normalMap,vNormalMapUv);vec3 q;q.xy=(nr.xy*2.-1.)*(vZ>3.5&&vZ<4.5?.55:.30);'+(fe?'if(vZ<.5)q.xy*=.15;':'')+'q.z=sqrt(max(0.,1.-dot(q.xy,q.xy)));if(vZ>3.5)q=vec3(0.,0.,1.);normal=normalize(tbn*q);}')
     .replace('#include <opaque_fragment>',`{${HPAT}
@@ -3006,7 +3082,7 @@ const INK=new Map();
 function inkMat(kind,nu=0,ami,moi=MOI){const fe=(kind===1||kind===2)&&moi.f?1:0,k=kind+':'+nu+(fe?'f':''),C=ami?ami.IM||(ami.IM=new Map()):INK;let m=C.get(k);if(m)return m;m=new THREE.MeshLambertMaterial({color:0x1b1238,side:THREE.BackSide});m.customProgramCacheKey=()=>'ink'+k;
   m.onBeforeCompile=s=>{flat(s);const b=kind===1||kind===2;if(kind===1)bonesIn(s,ami?.bn);if(fe&&kind===1)s.uniforms.uTm=SKT;let e='float ek='+['.0070','.0055','.0055','.0042'][kind]+';';
    if(b){s.uniforms.uHat=ami?ami.hc:kind===2?HCUTD:HCUT;e+='vec3 r0='+(b?'rest':'position')+';float ax=abs(r0.x);'+(nu===1?'if(zn<.5)ek=mix(ek,-.006,max(smoothstep(.20,.27,ax),smoothstep(1.435,1.465,r0.y)));if(zn>2.5&&zn<3.5)ek=mix(-.006,ek,smoothstep(.36,.42,ax));if(zn>3.5&&zn<4.5)ek=mix(-.006,ek,smoothstep(1.50,1.56,r0.y));':'')+(nu===2?'if(zn>3.5&&(zn<5.5||zn>7.5)&&r0.y>1.54)ek=-.01;else ':'')+'if(zn>3.5&&zn<4.5&&r0.z>.106&&ax<.016&&r0.y>1.605&&r0.y<1.652)ek=r0.y<1.614?-.01:.0037;if(zn>7.5||zn>.5&&zn<1.5&&r0.y>.92)ek=-.01;if(zn>4.5&&zn<5.2&&r0.y>uHat.x+uHat.y*(r0.z-.026)||zn>5.2&&zn<5.5&&uHat.z>.5)ek=-.01;vEk=ek;'}
-   s.vertexShader=(b?'attribute float zn;varying float vEk;uniform vec3 uHat;\n':'')+(b?'attribute vec3 rest;\n':'')+(fe&&kind===1?'uniform float uTm;\n':'')+s.vertexShader.replace('#include <begin_vertex>',e+'vec3 transformed=position+normalize(objectNormal)*ek;'+(fe&&kind===1?VENTC:''));if(kind===0&&nu){s.uniforms.uTk=SKT;s.uniforms.uPt={value:nu};s.vertexShader='attribute float mt;uniform float uTk;uniform int uPt;\n'+s.vertexShader.replace('*ek;','*ek;'+SK_MV)}
+   s.vertexShader=(b?'attribute float zn;varying float vEk;uniform vec3 uHat;\n':'')+(b?'attribute vec3 rest;\n':'')+(fe&&kind===1?'uniform float uTm;\n':'')+s.vertexShader.replace('#include <begin_vertex>',e+'vec3 transformed=position+normalize(objectNormal)*ek;'+(fe&&kind===1?VENTC:'')+(kind===1&&nu===1?MANCHE:''));if(kind===0&&nu){s.uniforms.uTk=SKT;s.uniforms.uPt={value:nu};s.vertexShader='attribute float mt;uniform float uTk;uniform int uPt;\n'+s.vertexShader.replace('*ek;','*ek;'+SK_MV)}
    s.fragmentShader=(b?'varying float vEk;\n':'')+s.fragmentShader.replace('#include <opaque_fragment>',(b?'if(vEk<.0035||dot(normal,normalize(vViewPosition))<-.01)discard;\n':'')+'outgoingLight=diffuseColor.rgb*(.35+.45*directionalLights[0].color/3.14159);\n#include <opaque_fragment>')};C.set(k,m);return m}
 const nuT=t=>t.p===0||t.p===7?1:0;
 // Pièce du corps de chaque point : le maillage est fait de morceaux séparés, reconnus à leur taille
@@ -3848,7 +3924,7 @@ function amiRead(b){if(b.byteLength<38||b.byteLength>260)return null;const d=new
   return k===b.byteLength&&[r.t,r.v,...(r.gf||[])].every(Number.isFinite)&&[r.p.x,r.p.y,r.p.z].every(x=>Math.abs(x)<1e5)?r:null}catch(e){return null}}
 class Ami{
  constructor(scene,S){this.scene=scene;this.S=S;this.bn={value:new Float32Array(AMI_N*16)};this.hc={value:new THREE.Vector3(9,0,0)};this.B=[];this.A=0;this.pos=new THREE.Vector3();this.on=false;this.st={fl:0,th:0,v:0,ca:0};this.gf=null;this.x=null;this.M=new THREE.Matrix4();this.q=new THREE.Quaternion();this.tw=false;this.gp=.1;this.ld=3;
-  const bones=S.bones.map(b=>{const o=new THREE.Bone();o.matrixAutoUpdate=false;o.userData.inv=b.userData.inv;return o});this.sk=new THREE.Skeleton(bones,bones.map(()=>new THREE.Matrix4()));this.sk.computeBoneTexture();const t=new THREE.Matrix4();this.sk.update=()=>{for(let i=0;i<AMI_N;i++)t.multiplyMatrices(bones[i].matrixWorld,bones[i].userData.inv).toArray(this.bn.value,i*16)};
+  const bones=S.bones.map(b=>{const o=new THREE.Bone();o.matrixAutoUpdate=false;o.userData.inv=b.userData.inv;return o});this.sk=new THREE.Skeleton(bones,bones.map(()=>new THREE.Matrix4()));this.sk.computeBoneTexture();const t=new THREE.Matrix4();this.sk.update=()=>{for(let i=0;i<AMI_N;i++)t.multiplyMatrices(bones[i].matrixWorld,bones[i].userData.inv).toArray(this.bn.value,i*16);vrilles(this.bn.value)};
   const g=corps(S,0,0),E=new THREE.BufferGeometry(),sm=m=>{const o=new THREE.SkinnedMesh(g,m);o.bind(this.sk,new THREE.Matrix4());return o};
   this.mesh=sm(heroMat(TENUES[0],S.N0,0,this,moiDe()));this.ink=sm(inkMat(1,1,this,moiDe()));this.board=new THREE.Mesh(S.boardGeo0||S.board.geometry,S.mat0||S.board.material);this.binK=new THREE.Mesh(this.board.geometry,inkMat(0));this.hat=new THREE.Mesh(E,inkMat(3));this.hinK=new THREE.Mesh(E,inkMat(3));
   this.all=[this.mesh,this.ink,this.board,this.binK,this.hat,this.hinK];for(const o of this.all){o.matrixAutoUpdate=false;o.frustumCulled=false;o.visible=false;scene.add(o)}this.binK.matrix=this.board.matrix;this.hinK.matrix=this.hat.matrix}
@@ -5541,11 +5617,11 @@ function ridePose(g,cr,l,tb,w,up){const li=cl(l),lo=cl(-l),q=Math.sin(g.time*1.9
 // Face à la vague : le buste se couche, la main arrière traîne dans l'eau, l'avant ouvre la route.
 // Dos à la vague : il s'assoit vers l'eau, la poitrine tournée vers le nez ; c'est la main avant qui la touche, l'autre bras se lève.
 function carvePose(T,t,k){const a=Math.abs(t),L=(n,p)=>T[n].lerp(p,k);
-  if(t<0){T.crouch=mix(T.crouch,1.12,k);T.twist=mix(T.twist,1.55,k);T.fwd=mix(T.fwd,.20,k);T.lean=mix(T.lean,-.55,k);T.po=mix(T.po||0,.1,k);T.look=v(mix(.45,-.25,k),-.10,.9);L('f',v(-.74,Math.min(.95,.74*a+.02),.10));L('b',v(.60,1.32,.52));return}
+  if(t<0){T.crouch=mix(T.crouch,1.12,k);T.twist=mix(T.twist,1.55,k);T.fwd=mix(T.fwd,.20,k);T.lean=mix(T.lean,-.55,k);T.po=mix(T.po||0,.1,k);T.look=(T.look||v(.45,-.12,.9)).clone().lerp(v(-.25,-.10,.9),k);L('f',v(-.74,Math.min(.95,.74*a+.02),.10));L('b',v(.60,1.32,.52));return}
   T.crouch=mix(T.crouch,1.10,k);T.twist=mix(T.twist,.78,k);T.fwd=mix(T.fwd,.92,k);T.lean=mix(T.lean,.22,k);T.po=mix(T.po||0,.35,k);
   L('b',v(.80,Math.min(1.05,.80*a+.03),-.30));L('f',v(.42,1.10,1.02))}
 // Réception : tout s'écrase, le bras avant file vers le nez, puis il se redresse lentement. k : ce qu'il reste à amortir (1 à 0)
-function absorbPose(T,k){T.crouch=mix(T.crouch,1.25,k);T.fwd=mix(T.fwd,.62,k);T.lz=mix(T.lz||0,1.05,k);T.look=v(mix(.45,.15,k),mix(-.12,.12,k),.95);T.twist=mix(T.twist,.95,k);T.po=mix(T.po||0,.3,k);T.f.lerp(v(.30,.62,1.22),k);T.b.lerp(v(.42,.50,-.10),k)}
+function absorbPose(T,k){T.crouch=mix(T.crouch,1.25,k);T.fwd=mix(T.fwd,.62,k);T.lz=mix(T.lz||0,1.05,k);T.look=(T.look||v(.45,-.12,.95)).clone().lerp(v(.15,.12,.95),k);T.twist=mix(T.twist,.95,k);T.po=mix(T.po||0,.3,k);T.f.lerp(v(.30,.62,1.22),k);T.b.lerp(v(.42,.50,-.10),k)}
 // Vol. o : départ, corps étiré ; l : descente, on déplie pour chercher l'eau ; entre les deux, genoux remontés et, sur un vrai saut, une main sur la planche
 const AIRS=[{b:[.29,.07,.02],f:[-.10,1.42,.72],tw:.30,fw:.62,rz:-.16},{b:[.05,.10,-.74],f:[.12,1.40,.78],tw:-.10,fw:.46,rx:.26},{f:[-.29,.08,.12],b:[.16,1.38,-.78],tw:.15,fw:.36,rz:.26,m:1}];
 function airPose(o,l,h,sty,sw,st){const m=(1-o)*(1-l),T={crouch:.98*m+.12*o+.36*l,twist:.45*m+.20*o+.40*l,lean:st*.4,fwd:.50*m+.06*o+.20*l,tuck:.55*m,po:.45,
@@ -5568,7 +5644,7 @@ function foamPose(g){const n=g.en,k=1-ss(.5,1.8,n.t),w=Math.sin(n.t*6.1+n.s),z=M
 function surfTurnPose(T,g,steer,dt,cw){
   const speed=ss(4,14,g.v),intent=cl(steer,-1,1)*speed*(1-ss(.04,.40,g.ly||0));
   const lead=g.turnLook=mix(g.turnLook||0,intent,1-Math.exp(-dt*15));
-  const load=cl(cw)*speed,side=g.sw?-lead:lead;
+  const load=cl(cw)*speed,side=g.sw&&g.time-(g.lt||0)>.13?-lead:lead;
   // Le bassin suit la pression réellement intégrée, plus lentement que le regard.
   const balance=g.turnBalance=mix(g.turnBalance||0,cl(g.st||0,-1,1)*speed*(1-ss(.04,.40,g.ly||0)),1-Math.exp(-dt*7));
   if(Math.abs(lead)<.001&&!load&&Math.abs(balance)<.001)return;
@@ -5641,6 +5717,162 @@ function surfRecoveryPose(T,g){
   T.f.lerp(v(.22,.96,1.08),.55*open);T.b.lerp(v(.28,1.04,-.94),.55*open);
   const look=T.look||(T.look=v(.45,-.12,.9));look.y-=.09*brace;
 }
+</script>
+<script>// Animation du surf debout. Rien ici ne touche à la glisse : on lit l'état du surfeur, on rend une pose.
+// Cinq couches, de la plus lente à la plus vive : posture selon la vitesse, boucle vivante, place sur la vague, action en cours, geste spontané.
+// Repère du corps : x côté poitrine, y haut, z vers le nez. f : main avant, b : main arrière.
+// cr flexion, tw poitrine vers le nez, ln penché, fw buste en avant, po coudes écartés, lz buste vers le nez, sz poids vers le nez,
+// px bassin en avant, hy hanches vers le nez, lk regard, zf, zb : pieds avant et arrière le long de la planche.
+const AN_K=['cr','tw','ln','fw','po','lz','sz','px','hy','zf','zb'],AN_V=['lk','f','b'];
+const an_=(cr,tw,fw,po,lz,px,hy,zf,zb,lk,f,b,x)=>({cr,tw,ln:0,fw,po,lz,sz:0,px,hy,zf,zb,lk,f,b,...x});
+// Quatre allures, trois façons de se tenir dans chacune. On passe de l'une à l'autre en fondu, jamais d'un coup.
+const POSTURES=[
+ [ // tranquille : presque droit, bras relâchés, pieds rapprochés
+  an_(.34,.62,.08,.10,.08,.03,.35,.30,-.27,[.30,-.05,.95],[.20,.70,.34],[.20,.66,-.32]),
+  an_(.40,.80,.16,.55,.04,.02,.45,.30,-.30,[.42,-.02,.90],[.38,.98,.52],[.40,.70,-.30],{sz:-.03}),
+  an_(.26,.50,-.16,.15,.02,.10,.28,.27,-.25,[.25,.06,.95],[.18,.70,.44],[.14,.66,-.44])],
+ [ // croisière : genoux souples, bras avant qui montre la route
+  an_(.60,.55,.36,.35,.12,0,.32,.34,-.36,[.42,-.10,.92],[.32,1.06,.74],[.42,.82,-.58]),
+  an_(.66,.78,.40,.60,.16,.01,.42,.34,-.37,[.32,-.08,.95],[.36,.86,.84],[.48,1.10,-.40]),
+  an_(.56,.98,.30,.45,.14,.02,.52,.33,-.35,[.25,-.06,.96],[.30,.98,.80],[.54,.90,-.14])],
+ [ // rapide : bas sur les jambes, bras ouverts en balancier
+  an_(.90,.62,.60,.50,.20,0,.35,.36,-.41,[.35,-.10,.94],[.26,1.18,.90],[.40,.98,-.80]),
+  an_(.98,.94,.76,.45,.44,0,.50,.36,-.42,[.24,-.06,.97],[.22,.94,1.06],[.46,1.26,-.66],{sz:.03}),
+  an_(1.0,.78,.70,.70,.26,0,.42,.37,-.42,[.36,-.08,.93],[.46,.82,.84],[.54,.76,-.60])],
+ [ // à fond : ramassé, poitrine sur le genou avant, tout le corps file vers le nez
+  an_(1.12,1.05,.92,.35,.62,0,.58,.37,-.45,[.16,-.02,.99],[.28,.78,1.10],[.34,1.02,-.82],{sz:.05}),
+  an_(1.06,.80,.84,.40,.46,0,.48,.37,-.45,[.22,-.04,.97],[.24,1.20,1.02],[.32,1.34,-.92],{sz:.03}),
+  an_(1.18,.95,.90,.75,.52,0,.55,.37,-.45,[.20,0,.98],[.50,.74,.76],[.56,.70,-.06],{sz:.04})]];
+// Bras de la descente [avant, arrière] : ouverts en ailes, l'avant qui montre la route, l'arrière levé
+const DESC=[[[-.42,.86,.82],[.72,.88,-.06]],[[-.06,.78,1.16],[.58,1.02,-.36]],[[-.36,.76,.92],[.46,1.24,-.30]]];
+// Gestes spontanés. a : allures permises, d : durée, m : montée, r : retour, si : condition, p : chances. u : temps écoulé, o : pose à compléter.
+const GESTES=[
+ {n:'cambre',a:[0,1],d:3.6,m:.75,r:.6,p:1.2,o:(u)=>({cr:.06,tw:.55,fw:-1.02,po:.2,lz:-.08,px:.27,hy:.30,zf:.24,zb:-.24,lk:[.10,.34+.03*Math.sin(u*1.4),.92],f:[.10,.86+.03*Math.sin(u*1.6),.46],b:[.06,.82+.03*Math.sin(u*1.6+.7),-.46]})},
+ {n:'nuque',a:[0],d:3.8,m:.8,r:.55,p:.6,o:(u)=>({cr:.10,tw:.45,fw:-.80,po:1,lz:0,px:.22,hy:.25,zf:.24,zb:-.24,lk:[.25,.24,.92],hf:1,hb:1})},
+ {n:'caresse',a:[0,1,2],d:3.4,m:.55,r:.5,p:1.5,si:c=>c.wv>-.2,o:(u)=>({cr:1.22,tw:.48,fw:1.05,po:.3,lz:.06,px:-.02,hy:.30,zf:.36,zb:-.42,ln:.16,lk:u<1.5?[.80,-.62,.12]:[.45,-.10,.88],f:[.34,1.10,.86],b:[.70,.05+.025*Math.sin(u*5.2),-.18-.05*Math.sin(u*1.8)]})},
+ {n:'arriere',a:[0,1,2],d:2.1,m:.32,r:.4,p:1,o:(u,c)=>({cr:c.cr+.05,tw:.12,hy:.15,lk:[.78,.08,-.72],f:[.36,1.02,.74],b:[.40,.92,-.72]})},
+ {n:'visiere',a:[0,1],d:3,m:.45,r:.45,p:1,o:(u)=>({cr:.36,tw:.75,fw:.06,po:.4,hy:.4,lk:[.55*Math.cos(u*.9)+.1,.03,.9],hf:2,b:[.34,.80,-.40]})},
+ {n:'cheveux',a:[0,1],d:2,m:.4,r:.42,p:.9,o:(u)=>({cr:.38,tw:.62,fw:0,po:.6,lk:[.30,.14,.92],hb:1,bk:u,f:[.32,.94,.60]})},
+ {n:'souple',a:[0,1],d:2.3,m:.3,r:.4,p:.8,o:(u)=>({cr:.44+.05*Math.sin(u*9),tw:.62+.16*Math.sin(u*4.5),fw:.12,po:.1,lk:[.35,-.10,.93],f:[.30,.80+.05*Math.sin(u*19),.44+.05*Math.sin(u*9)],b:[.32,.76+.05*Math.sin(u*19+2),-.42+.05*Math.sin(u*9)]})},
+ {n:'pas',a:[0],d:4.6,m:.9,r:.8,p:.8,si:c=>c.wv>-.1&&c.up<.3,o:(u)=>({cr:.30,tw:.95,fw:.02,po:.35,px:.05,hy:.8,sz:.30,zf:.62,zb:.16,lk:[.15,-.10,.98],f:[.34,.96+.04*Math.sin(u*2.6),1.02],b:[.42,1.00-.04*Math.sin(u*2.6),-.06]})},
+ {n:'joie',a:[2,3],d:1.7,m:.26,r:.42,p:.5,o:(u)=>({cr:.62-.10*Math.sin(u*7.4),tw:.70,fw:.10,po:.5,lz:.10,lk:[.25,.22,.93],f:[.22,1.62+.05*Math.sin(u*14),.56],b:[.22,1.66+.05*Math.sin(u*14+1),-.52]})},
+ {n:'doigts',a:[2,3],d:2.6,m:.4,r:.4,p:1.1,si:c=>c.wv>.25,o:(u,c)=>({cr:1.16,tw:.55,fw:.92,lz:.22,ln:.10,lk:[.36,-.12,.92],f:[.30,1.02,1.02],b:[.82,.34+.05*Math.sin(u*7),-.36]})},
+ {n:'aile',a:[1,2,3],d:2.7,m:.5,r:.5,p:.9,o:(u,c)=>({cr:c.cr-.10,tw:.45,fw:.30,lz:.10,po:0,lk:[.40,.02,.92],f:[.14,1.36+.06*Math.sin(u*2.4),.90],b:[.12,1.38+.06*Math.sin(u*2.4+2),-.90],ln:.10*Math.sin(u*2.4)})}];
+// Hasard à part : il ne dérange ni la mer, ni les figures, ni les autres joueurs.
+let anS=(Date.now()%2147483646)+1;const anR=()=>(anS=(anS*48271)%2147483647)/2147483647;
+const anM=(o,n,x,k)=>{if(x!==undefined)o[n]=mix(o[n],x,k)},anL=(o,n,q,k)=>{if(q)for(let i=0;i<3;i++)o[n][i]=mix(o[n][i],q[i],k)};
+// mêle une pose (complète ou non) à la pose courante
+function anPose(o,q,k){if(k<=.001)return;for(const n of AN_K)anM(o,n,q[n],k);for(const n of AN_V)anL(o,n,q[n],k);for(const n of['hf','hb'])if(q[n]){o[n]=Math.max(o[n]||0,k);o['t'+n]=q[n]}if(q.bk!==undefined)o.bk=q.bk}
+function anInit(){return{w:POSTURES.map((p,i)=>p.map((_,j)=>i===1&&!j?1:0)),va:[0,0,0,0].map(()=>anR()*3|0),tv:6+anR()*6,ph:anR()*9,br:anR()*9,wv:0,pm:0,pp:0,ac:0,v:null,cd:4+anR()*4,ge:null,der:[],lk:[.42,-.1,.92],zf:.34,zb:-.36,uf:0,ub:0,pas:null,ca:0,cv:0,tu:0,fr:0,al:0,ta:0,tp:3,tr:5,te:0,vt:0,vq:1,vw:[1,0,0]}}
+// Il change sa façon de se tenir après une action ou au bout d'un moment, sans reprendre la même.
+function anVarie(a){for(let i=0;i<4;i++)a.va[i]=(a.va[i]+1+(anR()*2|0))%3;a.tv=9+anR()*8}
+
+// c : { steer, elan (-1 à 1), saut, lean, cw, vP } ; g : le surfeur. Rend la pose T attendue par Surfer.update.
+function poseGlisse(g,dt,c){const a=g.an||(g.an=anInit()),d=Math.min(dt,.05),K=w=>1-Math.exp(-d*w),V=g.v,sw=g.sw&&g.time-(g.lt||0)>.13?-1:1,kap=g.kap||0;
+  // --- ce qui se passe
+  const ax=a.v===null?0:cl((V-a.v)/Math.max(d,.004),-14,14);a.v=V;a.ac+=(ax-a.ac)*K(5);
+  const fs=cl(Math.cos(g.th)*1.6,-1,1)*sw*ss(.15,.75,kap);a.wv+=(fs-a.wv)*K(2.6); // vague : +1 face à elle, -1 dos à elle
+  const up=cl(g.upv||0,-1,1),vire=Math.max(Math.abs(c.steer),Math.abs(g.st||0)*.8,c.cw*1.4);
+  // --- 1. posture selon la vitesse
+  const B=[1-ss(14.5,18.5,V),ss(14.5,18.5,V)*(1-ss(20.5,24.5,V)),ss(20.5,24.5,V)*(1-ss(27.5,31.5,V)),ss(27.5,31.5,V)];
+  if(kap>.25||vire>.3||a.pm>.02){const q=B[0]*Math.max(.8*ss(.25,.7,kap),.8*ss(.3,.8,vire),a.pm);B[0]-=q;B[1]+=q} // sur une vague ou en virage, il n'est jamais nonchalant
+  if((a.tv-=d)<0)anVarie(a);const kw=K(1.7+1.6*Math.min(1,Math.abs(a.ac)/6)+2*vire);let som=0;
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++){a.w[i][j]+=(B[i]*(a.va[i]===j?1:0)-a.w[i][j])*kw;som+=a.w[i][j]}
+  const o={lk:[0,0,0],f:[0,0,0],b:[0,0,0]};for(const n of AN_K)o[n]=0;
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++){const k=a.w[i][j]/som;if(k<.0005)continue;const p=POSTURES[i][j];for(const n of AN_K)o[n]+=p[n]*k;for(const n of AN_V)for(let m=0;m<3;m++)o[n][m]+=p[n][m]*k}
+  const W=a.w.map(q=>(q[0]+q[1]+q[2])/som),cr0=o.cr;
+  // --- 2. boucle vivante : la même phase pour toutes les allures, seul son rythme change. Le bassin mène, le buste suit, les mains arrivent en dernier.
+  a.ph+=d*6.2832*(.24*W[0]+.40*W[1]+.66*W[2]+.95*W[3]);a.br+=d*(1.5+1.3*W[2]+2.4*W[3]);
+  const p=a.ph,s=Math.sin,q1=s(p),q2=s(p-.55),q3=s(p-1.15),r=s(p*.382+2),t=g.time,cal=1-.75*cl(vire),am=W[0]+.95*W[1]+.8*W[2]+.55*W[3];
+  o.sz+=(.038*W[0]+.030*W[1]+.022*W[2]+.012*W[3])*q1*cal;o.ln+=(.075*W[0]+.055*W[1]+.040*W[2]+.02*W[3])*(s(p*.5+1)+.5*r)*cal;
+  o.cr+=(.030*W[0]+.050*W[1]+.055*W[2]+.040*W[3])*s(p*2-.4)*(.7+.3*r);o.tw+=(.10*W[0]+.07*W[1]+.05*W[2])*q2*cal;o.hy+=.06*q1*cal*am;
+  o.fw+=.030*s(a.br)+.03*q2*am;o.lz+=.035*q2*am;
+  const e1=.050*W[0]+.055*W[1]+.070*W[2]+.040*W[3],vib=(.004*W[1]+.012*W[2]+.022*W[3]),n1=s(t*31)+.6*s(t*47.3+1),n2=s(t*28.7+2)+.6*s(t*43.1);
+  o.f[1]+=e1*q3+.012*s(a.br-.4)+vib*n1*.5;o.b[1]-=e1*s(p-1.4)-.012*s(a.br-.6)-vib*n2*.5;o.f[2]+=.6*e1*s(p-.9+r);o.b[2]+=.7*e1*s(p-1.2);o.f[0]+=.5*e1*s(p*.5-.8);o.b[0]+=.6*e1*s(p*.5-1.1+r);
+  o.cr+=vib*.55*n2;o.lk[0]+=(.16*W[0]+.09*W[1]+.03*W[2])*(s(t*.43+a.va[0])+.6*s(t*.71+2))*cal;o.lk[1]+=.05*(W[0]+W[1])*s(t*.37+1);
+  // --- 3. place sur la vague
+  const we=a.wv*(1-.6*cl(Math.abs(up))),wf=Math.max(0,we)*.75,wb=Math.max(0,-we)*.80;
+  anPose(o,{tw:.50,fw:o.fw+.08,ln:.09,lk:[.40,-.04,.92],f:[.24,o.f[1]+.02,.94],b:[.68,.84,-.44]},wf);          // face à elle : la main arrière traîne vers le mur
+  anPose(o,{tw:1.20,hy:.70,ln:-.06,lk:[-.16,.02,.98],f:[-.06,1.08,.86],b:[.58,.98,-.08],po:.55},wb);            // dos à elle : épaules ouvertes vers le nez, regard par-dessus l'épaule avant
+  const mo=Math.max(0,up),de=Math.max(0,-up);                                                                     // il se déplie en montant, poitrine vers le genou avant en descendant
+  o.cr+=-.26*mo+.17*de;o.fw+=-.20*mo+.26*de;o.lz+=.34*de-.05*mo;o.sz+=.045*de-.05*mo;o.f[1]+=.06*mo-.20*de;o.f[2]+=.24*mo+.06*de;o.b[1]+=.12*mo+.20*de;o.lk[1]+=.16*mo-.06*de;
+  // --- 4. ce qu'il fait
+  a.pm+=((c.elan>.2&&V<c.vP-1.6&&vire<.55&&Math.abs(up)<.75&&!c.saut?1:0)-a.pm)*K(a.pm>.02?4:2.6); // relance : tant que l'élan le fait vraiment accélérer
+  if(a.pm>.01){a.pp+=d*6.2832*(.86+.34*ss(12,26,V));const u=s(a.pp),ex=Math.max(0,u),co=Math.max(0,-u),m=a.pm*(.85+.15*s(a.pp*.31)),l=s(a.pp-.5);
+    o.cr+=m*(.36*co-.22*ex);o.fw+=m*(.30*co-.16*ex);o.lz+=m*(.26*co+.04*ex);o.sz+=m*(.055*co-.045*ex);o.hy+=m*.12*u;o.tw+=m*.13*s(a.pp-.35);
+    o.f[1]+=m*(.24*l);o.f[2]+=m*.13*l;o.b[1]+=m*(-.18*l);o.b[2]+=m*.20*l;o.b[0]-=m*.10*l}else a.pp=-1.5708;
+  // à toute allure avec Élan : la descente des riders de longboard, dos presque à plat, poitrine sur la cuisse avant, genou arrière rentré derrière la jambe avant. Les bras, eux, restent ceux d'un surfeur.
+  // En croisière elle vient par moments (l'Élan est souvent fixé), à fond elle dure.
+  const ve=c.elan>.2&&!c.saut&&vire<.6?ss(21.5,24.5,V)*(a.tp>0?1:0)+ss(26,28.5,V)*(a.tp>0?0:1):0;if(V>21.5&&c.elan>.2){a.tp-=d;if(a.tp<-a.tr){a.tp=2.8+anR()*3;a.tr=4+anR()*4}}else a.tp=Math.min(3.5,Math.max(a.tp,0)+d*1.5);a.te=ve>.3?(a.te||0)+d:0;
+  a.ta+=((a.te>.25?ve*(1-ss(.35,.95,vire))*(1-.75*mo)*(1-ss(.05,.4,g.tubeC||0)):0)-a.ta)*K(3.2);if(a.va[3]!==a.vt&&(a.vq-=d)<=0){a.vt=a.va[3];a.vq=1}
+  if(a.ta>.01){for(let i=0;i<3;i++)a.vw[i]+=((a.vt===i?1:0)-a.vw[i])*K(1.6);const h=s(t*13)+.6*s(t*21.7+1),w=ss(24,34,V),L=DESC[0].map((_,n)=>[0,1,2].map(m=>DESC.reduce((x,D,i)=>x+D[n][m]*a.vw[i],0)));
+    L[0][1]+=.045*q3+.010*h*w;L[1][1]-=.045*s(p-1.5)-.012*h*w;L[0][0]-=.03*q2;L[1][2]+=.04*q2;
+    anPose(o,{cr:1.21+.035*s(p*2-.4)+.008*h*w,tw:1.24+.05*q2,ln:.05*s(p*.5+1),fw:.62,po:.10,lz:1.50+.40*w+.07*q2,sz:.09,px:-.05,hy:.86,zf:.38,zb:-.31,lk:[.06+.05*s(t*.43),.26,.98],f:L[0],b:L[1]},a.ta*(1-.45*a.pm))}
+  const po=cl(a.ac/9,-1,1);o.lz-=.12*Math.max(0,po);o.sz-=.03*Math.max(0,po);o.b[2]-=.07*Math.max(0,po);o.f[1]+=.05*Math.max(0,po); // l'accélération laisse le haut du corps un peu en retard
+  a.fr+=((c.elan<-.2&&V>4?1:0)-a.fr)*K(5);anPose(o,{cr:.86,tw:.42,fw:.02,lz:-.46,sz:-.15,lk:[.34,-.16,.92],f:[.34,1.24,.86],b:[.46,.74,-.66],po:.5},a.fr*.85);                                      // frein : poids sur le pied arrière
+  if(c.saut>.01)anPose(o,{fw:.80,lz:.24,tw:.70,lk:[.30,.10,.94],f:[.46,.70,.62],b:[.24,.74,-.88],po:.3,sz:-.05},.80*ss(.04,.7,c.saut));                                                                     // saut chargé : les bras s'arment vers l'arrière
+  const tc=ss(.12,.80,g.tubeC||0);a.tu+=((Math.cos(g.th)*sw>0?1:0)-a.tu)*(tc<.05?1:K(4));
+  if(tc>.01){const eq=cl(g.tb||0,-1.2,1.2),tr=.02*s(t*9)+.015*s(t*14.3);
+    anPose(o,{cr:1.16,tw:.78,fw:.80,lz:.40,sz:.05,ln:.10+.16*eq,po:.3,lk:[.12,.06,.99],f:[.26,.92+tr-.10*eq,1.08],b:[.80,.80+tr*1.5+.16*eq,-.40]},tc*a.tu);                                         // tube, face à la vague : une main montre la sortie, l'autre frôle le mur
+    anPose(o,{cr:1.20,tw:1.18,fw:.92,lz:.50,sz:.04,ln:-.08+.14*eq,po:.2,hy:.85,zf:.36,zb:-.44,lk:[-.10,.08,.99],f:[-.34,.98+tr*1.5+.14*eq,.98]},tc*(1-a.tu))}                                     // dos à la vague : genou arrière au pont, main arrière au rail
+  // --- 5. geste spontané, quand il ne se passe rien
+  const al=W.indexOf(Math.max(...W)),cx={wv:a.wv,up:Math.abs(up),cr:cr0},lib=vire<.16&&!c.saut&&tc<.05&&a.pm<.25&&a.fr<.05&&Math.abs(up)<.5&&g.time-(g.lt??-9)>1.6&&!(g.abs>.05)&&g.time-(g.upT??-9)>1.6&&Math.abs(a.wv-fs)<.45;
+  if(!a.ge&&lib&&(a.cd-=d)<0){const L=GESTES.filter(e=>e.a.includes(al)&&!(c.tete&&(e.n==='nuque'||e.n==='visiere'||e.n==='cheveux'))&&!a.der.includes(e.n)&&(!e.si||e.si(cx)));let k=anR()*L.reduce((x,e)=>x+e.p,0);const e=L.find(e=>(k-=e.p)<=0);a.cd=5+anR()*8;if(e){a.ge={e,u:0,k:0,out:0};a.der=[e.n,...a.der].slice(0,4)}}
+  if(!lib&&!a.ge)a.cd=Math.max(a.cd,2.2);
+  if(a.ge){const G=a.ge,e=G.e;G.u+=d;if(!lib&&!G.out)G.out=1;if(!G.out&&G.u>e.d-e.r)G.out=2;const vi=G.out===1?5.5:1/(G.out?e.r:e.m);G.k=cl(G.k+(G.out?-1:1)*vi*d);anPose(o,e.o(G.u,cx),ss(0,1,G.k));if(G.out&&G.k<=0)a.ge=null}
+  // --- jeu de jambes : un pied à la fois, il se lève et se repose. En pleine action, les pieds ne bougent pas.
+  if(a.pas){const q=a.pas;q.t+=d/q.d;const u=cl(q.t);a[q.n]=mix(q.a,q.b,ss(0,1,u));a['u'+q.n[1]]=Math.sin(Math.PI*u)*q.h;if(u>=1){a.pas=null;a.uf=a.ub=0}}
+  else if(vire<.35&&!c.saut||Math.abs(o.zf-a.zf)>.16){const df=o.zf-a.zf,db=o.zb-a.zb,n=Math.abs(df)>Math.abs(db)?'zf':'zb',z=n==='zf'?df:db;if(Math.abs(z)>.045)a.pas={n,a:a[n],b:o[n],t:0,d:.20+.35*Math.abs(z),h:.035+.10*Math.min(1,Math.abs(z)*2)}}
+  o.sz+=(a.zf+a.zb)*.5*.45+.012;
+  // le regard mène, mais ne saute pas
+  const kl=K(8.5);for(let i=0;i<3;i++)a.lk[i]+=(o.lk[i]-a.lk[i])*kl;
+  const T={crouch:cl(o.cr+(g.cmp||0)+Math.abs(c.lean)*.34+.12*c.cw+(c.saut||0)*.58+.06*kap,-.1,1.3),twist:o.tw,lean:c.lean*.7+o.ln*sw,fwd:o.fw,po:o.po,lz:o.lz,sz:o.sz,px:o.px,hy:o.hy,look:v(...a.lk),f:v(...o.f),b:v(...o.b),
+   grab:tc*(1-a.tu),kd:Math.max(tc*(1-a.tu),.62*a.ta),zf:a.zf,zb:a.zb,uf:a.uf,ub:a.ub,hf:o.hf||0,hb:o.hb||0,thf:o.thf||1,thb:o.thb||1,bk:o.bk||0,br:.010*vib/.02*n1*.5};
+  // penché : le buste compense, les bras s'ouvrent en balancier
+  const li=cl(c.lean),lo=cl(-c.lean);T.f.x+=.12*li;T.f.y+=-.14*li+.13*lo;T.b.y+=.15*li-.10*lo;T.fwd+=.10*Math.abs(c.lean);
+  return T}
+// Virage appuyé : trois façons de le tenir, tirées au début de chacun. t : tangente de l'inclinaison, k : force
+function virageVarie(g,T,t,k){const a=g.an;if(!a)return;if(k<.02){a.ca=0;return}if(!a.ca){a.ca=1;a.cv=(a.cv+1+(anR()*2|0))%3;anVarie(a)}if(!a.cv)return;const h=Math.abs(t),w=k*.85,L=(n,...p)=>T[n].lerp(v(...p),w);
+  if(t<0){if(a.cv===1){L('f',-.70,Math.min(1.10,.74*h+.34),.36);L('b',.74,1.06,.16);T.crouch=mix(T.crouch,1.02,w)}else{L('b',.34,1.52,.30);T.lz=mix(T.lz||0,.38,w);T.twist=mix(T.twist,1.32,w)}}
+  else if(a.cv===1){L('f',.26,1.46,.92);T.fwd=mix(T.fwd,.70,w);T.crouch=mix(T.crouch,1.02,w)}else{L('b',.78,Math.min(1.10,.80*h+.24),-.56);L('f',.56,.98,.92);T.lz=mix(T.lz||0,.30,w);T.twist=mix(T.twist,.60,w)}}
+
+// --- Saut : une seule phrase, du ressort à la remise en route. e : enveloppe qui monte de a à b puis redescend de c à d.
+const anE=(t,a,b,c,d)=>ss(a,b,t)*(1-ss(c,d,t));
+const VOLS=[ // tenue au sommet, sans prise de planche
+ {cr:.92,tk:.52,tw:.55,fw:.42,lz:.15,po:.25,lk:[.42,-.16,.90],f:[.34,1.12,.80],b:[.30,1.20,-.74]},
+ {cr:.70,tk:.34,tw:.30,fw:.10,lz:0,po:.10,lk:[.50,-.10,.86],f:[.20,1.36,.80],b:[.16,1.40,-.78]},
+ {cr:1.04,tk:.62,tw:.92,fw:.62,lz:.30,po:.35,lk:[.30,-.24,.92],f:[.40,.88,.82],b:[.42,1.06,-.52]},
+ {cr:.86,tk:.46,tw:.75,fw:.34,lz:.10,po:.30,lk:[.30,-.14,.94],f:[.36,.98,.88],b:[.30,1.44,-.46]}];
+// a : le vol en cours ; T : pose à remplir ; vy : vitesse verticale ; sty, h : prise de planche au sommet (AIRS)
+function poseVol(g,a,vy,sty,h,dt){const q=g.an||(g.an=anInit());if(!a.vo){a.vo={i:(q.vo=((q.vo??3)+1+(anR()*2|0))%4),ph:anR()*6,la:a.lip?1:.55,de:0};q.ge=null}
+  const V=VOLS[a.vo.i],t=a.t,A=a.vo,s=Math.sin,la=A.la;
+  // 1. détente : les jambes poussent d'abord, la poitrine suit, les bras lancés arrivent en dernier et dépassent
+  const ja=1-ss(.05,.24,t),bu=anE(t,-.02,.05,.10,.34),br=anE(t,.00,.12,.20,.46);
+  // 2. il cherche l'eau : jambes qui se déplient, bras qui montent pour rester droit, regard sur le point de chute
+  const des=ss(-1.5,-11,vy);A.de+=(des-A.de)*(1-Math.exp(-dt*9));const de=A.de,so=(1-ja)*(1-de);
+  const o={cr:V.cr,tw:V.tw,ln:.05*s(t*3.1+A.ph),fw:V.fw,po:V.po,lz:V.lz,sz:.02,px:0,hy:.28,zf:.35,zb:-.39,lk:[...V.lk],f:[...V.f],b:[...V.b]},T={tuck:V.tk*so*ss(.10,.36,t)};
+  // en l'air les bras cherchent l'équilibre, lentement et chacun à son rythme
+  o.f[1]+=.07*s(t*4.3+A.ph)*so;o.b[1]+=.08*s(t*3.7+A.ph+1.9)*so;o.f[2]+=.05*s(t*3.1+A.ph)*so;o.b[2]-=.05*s(t*2.9+A.ph+1)*so;
+  if(h>.01){const G=AIRS[sty],k=h*so;anPose(o,{tw:G.tw,fw:G.fw,po:0,f:G.f,b:G.b,cr:1.02},k);T.tuck=mix(T.tuck,.70,k);T[G.m?'af':'ab']=k;T.rz=(G.rz||0)*k;T.rx=(G.rx||0)*k}
+  anPose(o,{cr:.40,tw:.52,fw:.26,lz:.06,po:.22,lk:[.40,-.42,.82],f:[.26,1.24+.05*s(t*6),.86],b:[.22,1.30-.05*s(t*6.6),-.78]},de);
+  anPose(o,{cr:-.02,fw:-.10},ja*la);anPose(o,{tw:.42,lz:.02,lk:[.36,.26,.90]},bu*la);anPose(o,{f:[.16,1.56,.92],b:[.16,1.34,-.80],po:.15},br*la);
+  // 3. juste avant l'eau : jambes prêtes mais jamais raides, mains devant, regard qui remonte déjà vers la suite
+  const pr=a.deckTime==null?0:ss(.26,.04,a.deckTime)*ss(.10,.26,t)*ss(1,6,-vy);anPose(o,{cr:.50,tw:.66,fw:.34,lz:.22,sz:.03,lk:[.38,-.28,.90],f:[.30,1.16,.92],b:[.32,1.14,-.74]},pr);T.tuck*=1-pr;
+  return Object.assign(T,{crouch:o.cr,twist:o.tw,lean:o.ln+(g.st||0)*.4*so,fwd:o.fw,po:o.po,lz:o.lz,sz:o.sz,px:o.px,hy:o.hy,look:v(...o.lk),f:v(...o.f),b:v(...o.b),te:.35*br*la,legSpeed:9+10*ja+5*pr})}
+// Réception : genoux, bassin, buste, puis bras ; il remonte un peu trop haut, et se repose. Trois façons, tirées au moment de toucher l'eau.
+function poseReception(T,g){const u=g.time-g.lt,p=g.surfImpact;if(!(u>=0&&u<1.5&&p>.02))return;const a=g.an||(g.an=anInit());if(a.rt!==g.lt){a.rt=g.lt;a.rv=(a.rv===undefined?0:(a.rv+1+(anR()*2|0))%3);anVarie(a)}
+  const L=1+.55*p,j=p*(1-ss(.10,.34*L,u)),bu=p*anE(u,.015,.12,.18,.52*L),br=p*anE(u,.05,.18,.20,.50*L),re=Math.min(1,p*1.25)*anE(u,.30*L,.50*L,.56*L,1.02*L),sg=1,F=(n,q,k)=>T[n].lerp(v(...q),k),lk=T.look||(T.look=v(.45,-.12,.9));
+  T.legSpeed=9+17*j;T.crouch=mix(T.crouch,1.24,j);T.sz=(T.sz||0)-.05*j+.045*bu;T.px=(T.px||0)-.03*j;
+  T.lz=mix(T.lz||0,.74,bu);T.fwd=mix(T.fwd,.86,bu);T.twist=mix(T.twist,.92,bu);T.lean+=sg*.10*bu*Math.sin(u*9);
+  if(a.rv===1){F('f',[.40,.72,1.06],br);F('b',[.62,.16,-.36],br);T.lean+=sg*.14*bu}       // la main arrière touche l'eau
+  else if(a.rv===2){F('f',[.18,1.02,1.00],br);F('b',[.24,1.10,-.92],br)}                    // bras grands ouverts, en balancier
+  else{F('f',[.42,.60,.96],br);F('b',[.50,.58,-.46],br)}                                      // bras qui tombent de part et d'autre des genoux
+  lk.y+=-.16*p*(1-ss(.02,.16,u))+.16*bu;lk.x=mix(lk.x,.24,bu);                                 // les yeux remontent avant le corps
+  T.crouch-=.17*re;T.fwd-=.16*re;T.f.y+=.17*re*(1-.3*br);T.b.y+=.20*re*(1-.3*br);T.f.z+=.05*re;T.lz-=.06*re;lk.y+=.05*re;
+  T.softBoard=.7*j}
+// Sortie de virage : il se relance, les bras montent, puis tout se repose
+function poseRelance(T,g,cw,dt){const a=g.an;if(!a)return;a.cm=Math.max(a.cm||0,cw);if(a.cm>.38&&cw<a.cm*.55){a.rb=Math.min(1,a.cm);a.rs=0;a.cm=0}if(cw<.04)a.cm=0;if(!a.rb)return;a.rs+=dt;const k=a.rb*anE(a.rs,0,.15,.20,.62);if(a.rs>.65){a.rb=0;return}
+  T.crouch-=.26*k;T.fwd-=.20*k;T.sz=(T.sz||0)+.05*k;T.f.y+=.24*k;T.f.z+=.08*k;T.b.y+=.20*k;(T.look||(T.look=v(.4,-.1,.9))).y+=.08*k}
 </script>
 <script>// Test de performance : scène fixe, une chose changée à la fois. L'image est attendue jusqu'au bout (lecture d'un pixel),
 // donc la mesure ne dépend pas de la cadence de l'écran. X : accès au jeu, fourni par game.js.
@@ -6042,7 +6274,7 @@ function initAccueil(X){const{R,scene,U}=X,D=document,st={on:false,g:new THREE.G
 </script>
 <script>// Plein écran : ordinateur, Android et iPad ont le vrai. L'iPhone le refuse aux jeux web : on y explique l'ajout à l'écran d'accueil, qui ouvre le jeu sans barre.
 // Le bouton (data-fs, accueil et pause) reste caché si le jeu est déjà sans barre, ou si la page qui l'entoure l'interdit.
-const VERSION=184;{const e=document.getElementById('ver');if(e)e.textContent='v'+VERSION}
+const VERSION=187;{const e=document.getElementById('ver');if(e)e.textContent='v'+VERSION}
 function initEcran(){
   const D=document,R=D.documentElement,box=D.getElementById('fsh'),B=[...D.querySelectorAll('[data-fs]')],go=R.requestFullscreen||R.webkitRequestFullscreen,out=D.exitFullscreen||D.webkitExitFullscreen,st={};
   const on=()=>!!(D.fullscreenElement||D.webkitFullscreenElement),app=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,can=!!go&&!!(D.fullscreenEnabled??D.webkitFullscreenEnabled);
@@ -6062,6 +6294,12 @@ function initEcran(){
 // Aucun enregistrement où l'on reconnaîtrait une vague en mer. Plage, pluie, grillons et oiseaux n'existent que là où ils ont un sens.
 const MER_D={mer_plage:24.35166,mer_nuit:14,mer_ocean:17.6,mer_cascade:13.2,mer_pluie:11.89961}, // durée exacte de chaque boucle, en secondes
  MER_V=[[.15,5.2,1.6],[5.65,4.6,1.6],[10.55,4.8,2],[15.65,3.6,1.4]],MER_O=[[.15,2.5],[2.95,3.45],[6.7,4.25],[11.25,3.4]],MER_E=[[.15,2.4],[2.85,2.4],[5.55,2.4],[8.25,2.4],[10.95,2.4]]; // début, durée, instant du choc
+// Décodage sans callback par octet ni tableau intermédiaire.
+function merBytes(u){
+  const s=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
+  return a.buffer
+}
 class Mer{
  // hh : bruit clair du jeu, pour les rafales
  constructor(c,dest,base,hh,lite){this.c=c;this.B={};this.pret=false;this.k=0;this.last=-9;this.s=.35;this.pan=0;this.g=1;this.fr=0;this.dr=170;this.rive=null;this.phi=null;this.sable=0;this.tO=14;this.coolP=0;this.no=-1;
@@ -6080,7 +6318,7 @@ class Mer{
   this.FR=raf(hh,'bandpass',950,.45,0,4,1.07);this.tF=5;this.cx=0;
   // décodé à 32 kHz : moins de mémoire, sans perte audible
   const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,dec=(x,b)=>new Promise((ok,no)=>{const p=x.decodeAudioData(b,ok,no);if(p?.catch)p.catch(no);setTimeout(no,9000)}),
-   lire=async n=>{const f=n+'.mp3',u=window.FILES?.[f],a=u?Uint8Array.from(atob(u.slice(u.indexOf(',')+1)),x=>x.charCodeAt(0)).buffer:await fetch(base+f).then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.arrayBuffer()});try{this.B[n]=await dec(new O(1,1,32000),a.slice(0))}catch(e){this.B[n]=await dec(c,a)}};
+   lire=async n=>{const f=n+'.mp3',u=window.FILES?.[f],a=u?merBytes(u):await fetch(base+f).then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.arrayBuffer()});try{this.B[n]=await dec(new O(1,1,32000),a.slice(0))}catch(e){this.B[n]=await dec(c,a)}};
   // l'eau qui tombe sur l'eau : le mur qui se creuse, la vague qui s'écroule, et dans le tube, étouffée, celle qui retombe à côté
   const muet={g:null,f:null};this.oc=this.cA=this.cM=this.cT=this.P=this.R=this.N=muet;
   const pose={mer_ocean:()=>this.oc=this.boucle('mer_ocean',.2,9000),mer_cascade:()=>{this.cA=this.boucle('mer_cascade',.12,700,this.A.in,.86);this.cM=this.boucle('mer_cascade',.55,5000,this.M.in,1);this.cT=this.boucle('mer_cascade',.33,9000,this.T.in,1.04)},mer_plage:()=>this.P=this.boucle('mer_plage',.3,14000),mer_pluie:()=>this.R=this.boucle('mer_pluie',.4,8000),mer_nuit:()=>this.N=this.boucle('mer_nuit',0,6500)};
@@ -6553,7 +6791,12 @@ function ultra(){if(!ux)uInit();const X=ux,g=G,bg=scene.background;
   {const o=X.sc,p=g.rp,r=wsOn()?4.3:2.7,c=wsOn()?2:.75;o.left=o.bottom=-r;o.right=o.top=r;o.updateProjectionMatrix();o.position.copy(p).addScaledVector(v(0,c,0),1).addScaledVector(SUN,30);o.up.set(0,1,0);o.lookAt(p.x,p.y+c,p.z);o.updateMatrixWorld();only(body);scene.overrideMaterial=X.flat;R.setRenderTarget(X.s);R.clear();R.render(scene,o);scene.overrideMaterial=null;U.uSM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(o.projectionMatrix).multiply(o.matrixWorldInverse);U.tSh.value=X.s.texture}
   S.fin();L.forEach((o,i)=>o.visible=vis[i]);scene.background=bg;R.setClearColor(cc,ca)}
 // --- mode RTX : ce qui se prépare avant l'image, et le passage d'Ultra à RTX
-const FD={};function fondT(n){const k=free&&MP().sk;if(!k)return null;const f='rtx_'+k+(n==='day'?'':'_'+n)+'.jpg';if(f in FD)return FD[f];FD[f]=null;load(f).then(t=>{FD[f]=skyT(t);dirty=true},()=>{});return null}
+const FD={};let FDE=0;
+function fondFree(){
+  FDE++;U.tFd.value=U.tFd2.value=RTX.vide;
+  for(const f in FD){FD[f]?.dispose();delete FD[f]}
+}
+function fondT(n){const k=free&&MP().sk;if(!k)return null;const f='rtx_'+k+(n==='day'?'':'_'+n)+'.jpg';if(f in FD)return FD[f];FD[f]=null;const epoch=FDE;load(f).then(t=>{if(epoch!==FDE){t.dispose();return}FD[f]=skyT(t);dirty=true},()=>{});return null}
 function rtxCorps(c){const L=scene.children,vis=L.map(o=>o.visible),B=[S.mesh,S.board,S.tt,S.har,S.hat,RG.g];for(const[i,o]of(S.cos||[]).entries())if(i!==1)B.push(o);for(const o of L)if(!o.isLight)o.visible=B.includes(o)&&vis0(o);const ov=scene.overrideMaterial;scene.overrideMaterial=ux.flat;R.render(scene,c);scene.overrideMaterial=ov;L.forEach((o,i)=>o.visible=vis[i])}
 let visM=new Map();const vis0=o=>visM.get(o);
 function rtxAvant(){if(!RTX.pret)return;if(!ux)uInit();const cy_=lit==='cycle',y=cy_?LC.y:lit==='dusk'?1:lit==='night'?2:0,N=['day','dusk','night'],j=Math.min(1,y|0),a=fondT(cy_?N[j]:N[y|0]),b=fondT(N[j+1]);U.uRx.value=free?1:0;{const c=cam.position,k=cellOf(c.z);let t=(G.tin||0)>.05?1:0;if(free&&!t)for(let i=k-1;i<=k+1&&!t;i++){const H=waveH(c.x,i),q=waveQ(c.x,i),d=c.z-waveZ(c.x,i);if(H>2&&q>.8&&q<1.7&&d>.05*H&&d<1.3*H&&c.y<.95*H)t=1}const d=cl(W.t-(RTX.tI||0),0,.1);RTX.tI=W.t;U.uIn.value+=(t-U.uIn.value)*(1-Math.exp(-7*d))}const st=lit==='storm'||couvert();U.uGs.value=st?.06:1;const ok=a&&(!cy_||b);if(a)U.tFd.value=a;if(b)U.tFd2.value=b;
@@ -6561,12 +6804,21 @@ function rtxAvant(){if(!RTX.pret)return;if(!ux)uInit();const cy_=lit==='cycle',y
 const ULTRA0={...TIERS[3]};
 // RTX.v : voulu ; RTX.on : vraiment affiché (il suit la qualité Ultra, et se retire dès qu'on en sort)
 addEventListener('pagehide',()=>{if(RTX.v)save('lame.rtxu','')});
-let rtxB=false;async function rtxMet(b){if(rtxB||b===!!RTX.v)return RTX.v;rtxB=true;try{if(b){for(const n of['day','dusk','night'])fondT(n);await RTX.charge(BASE)}RTX.v=b;RTX.embruns(b,scene,spray);const q=TIERS[3];Object.assign(q,ULTRA0,b?{n:'RTX',rtx:1,dxn:.0095,parts:5200,sp:2.3,waves:14,veg:2200,tree:900,ter:.9}:{rtx:0});RTX.neuf=true;exact=touch||b;rtxImage(b);resize();if(QL===q)setStep([3,scale],true);rtxEtat();dirty=true}catch(e){console.error('RTX',e);RTX.v=RTX.on=false;Object.assign(TIERS[3],ULTRA0,{rtx:0});rtxImage(false);resize()}rtxB=false;return RTX.v}
+let rtxB=false;async function rtxMet(b){if(rtxB||b===!!RTX.v)return RTX.v;rtxB=true;try{if(b){for(const n of['day','dusk','night'])fondT(n);await RTX.charge(BASE)}RTX.v=b;RTX.embruns(b,scene,spray);const q=TIERS[3];Object.assign(q,ULTRA0,b?{n:'RTX',rtx:1,dxn:.0095,parts:5200,sp:2.3,waves:14,veg:2200,tree:900,ter:.9}:{rtx:0});RTX.neuf=true;exact=touch||b;rtxImage(b);resize();if(QL===q)setStep([3,scale],true);rtxEtat();if(!b){RTX.park();fondFree()}dirty=true}catch(e){console.error('RTX',e);RTX.v=RTX.on=false;Object.assign(TIERS[3],ULTRA0,{rtx:0});rtxImage(false);resize()}rtxB=false;return RTX.v}
 // à l'ombre d'une montagne, le surfeur s'assombrit aussi
 function relS(P){if(!RTX.on||!free||VIT)return 1;for(let d=14;d<1500;d*=1.13)if(landH(P.x+SUN.x*d,P.z+SUN.z*d)>P.y+1+SUN.y*d)return .12;return 1}
 // l'image de travail du RTX garde la profondeur et la transparence ; les autres qualités gardent la leur, plus légère
 function rtxImage(b){const n=rt.samples;rt.dispose();rt.depthTexture?.dispose();rt=new THREE.WebGLRenderTarget(4,4,b?{type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,samples:n,depthTexture:Object.assign(new THREE.DepthTexture(4,4),{type:THREE.UnsignedIntType})}:{...RTo,samples:n});FU.tDp.value=null}
-function rtxEtat(){const on=!!RTX.v&&QL===TIERS[3];if(on===RTX.on)return;RTX.on=on;RTX.neuf=true;if(!on){U.uRx.value=U.uNuA.value=U.uIn.value=0;U.uGs.value=1;if(RTX.eb)RTX.eb.visible=RTX.ge.visible=false;if(RTX.so){RTX.so.fini();RTX.so=null}}}
+function rtxEtat(){
+  const on=!!RTX.v&&QL===TIERS[3];
+  if(on===RTX.on){
+    if(!on&&RTX.pret&&!RTX.parked&&RTX.horsDepuis!=null&&performance.now()-RTX.horsDepuis>10000){RTX.park();fondFree()}
+    return
+  }
+  RTX.on=on;RTX.neuf=true;
+  if(on){RTX.horsDepuis=null;RTX.reveille()}
+  else{RTX.horsDepuis=performance.now();U.uRx.value=U.uNuA.value=U.uIn.value=0;U.uGs.value=1;if(RTX.eb)RTX.eb.visible=RTX.ge.visible=false;if(RTX.so){RTX.so.fini();RTX.so=null}}
+}
 // V en jeu, ou le bouton RTX des réglages. Le choix est retenu
 async function rtxTog(b){if(touch||autoBusy)return;save('lame.rtx',b?'1':'0');if(b){save('lame.q','3');setQ('3')}const r=await rtxMet(b);qInfo();if(mode==='play')say(r?'RTX':'Ultra',r?'V pour revenir à Ultra':'V pour repasser en RTX')}
 addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat&&free&&mode==='play'&&!e.ctrlKey&&!e.altKey)rtxTog(!RTX.v)});
@@ -7245,7 +7497,7 @@ let part=false;async function partir(k='free'){if(part||mode!=='menu')return;par
 async function setMap(id,lieu){if(id===mapN||mapBusy||!MAPS[id])return;mapBusy=true;const L=$('load'),M=MAPS[id];$('lt').textContent='Direction '+M.dir+'…';CHG.zero();L.hidden=false;L.classList.remove('off');
   try{const[tH,tM]=await Promise.all(M.f.map(load));CHG.va(1,1700);await new Promise(r=>setTimeout(r,850)); // le voile doit être en place avant le calcul
     fillMap(id,tH.image,tM.image);tH.dispose();VT.quitte();baseT.dispose();U.tMap.value=baseT=mapT(tM);U.uReef.value=reefV();U.uWa.value.set(...M.wa);U.uWb.value.set(...M.tb);
-    skFree();if(M.sk&&free){const t=performance.now();while(!skP(moment()==='cycle'?'day':moment())&&moment()!=='storm'&&performance.now()-t<4000)await new Promise(r=>setTimeout(r,60))}
+    skFree();fondFree();if(RTX.on)for(const n of['day','dusk','night'])fondT(n);if(M.sk&&free){const t=performance.now();while(!skP(moment()==='cycle'?'day':moment())&&moment()!=='storm'&&performance.now()-t<4000)await new Promise(r=>setTimeout(r,60))}
     if(M.cv){getSky('gris');for(let i=0;i<40&&!MT.gris;i++)await new Promise(r=>setTimeout(r,100))} // son ciel couvert arrive avant l'image, pas après
     if(reef){reef.on(false);reef.free();reef=null}world.free(scene);world=new World(scene,U,touch);if(QL.ultra)world.ultra();if(ux)uFront();mapPlan();KV++;if(!(DU?.on&&DU.own?.guest))save('lame.map',id);if(free)goSpot(lieu??depart());DU?.changed();world.group.visible=free;for(let i=0;i<20;i++)frame(1/60);
     R.setRenderTarget(rt);await Promise.race([R.compileAsync(scene,cam).catch(()=>{}),new Promise(r=>setTimeout(r,8000))]);draw();dirty=true}
@@ -7372,7 +7624,7 @@ function pose(dt){if(free&&G.bc)return poseB(dt);if(kite||fkOn())return poseK(dt
     T=a.hold?{crouch:1.05,twist:.35,lean:0,fwd:.62,tuck:.85,f:v(.28,.72,.42),b:v(.28,.72,-.30)}:I.j&&!a.sal&&a.t>.25?{crouch:.95,twist:.2,lean:.05,fwd:.75,grab:1,tuck:.5,f:v(-.1,1.45,.7),b:v(.27,.05,.02)}:tr>2?{crouch:.8,twist:.7,lean:0,fwd:.45,tuck:.5,f:v(.35,.95,.35),b:v(.35,.95,-.25)}:{crouch:.55,twist:.3,lean:0,fwd:.35,f:v(.1,1.4+sw*.05,.72),b:v(0,1.45,-.70)};
     if(free&&!(I.j&&a.t>.25)&&tr<=2){const o=1-ss(.10,.42,a.t),l=ss(-3,-13,g.vel.y);
       // un vrai saut, sans figure ni vrille en cours : il attrape la planche au sommet
-      if(a.sty===undefined){a.sty=rnd(AIRS.length)|0;a.hi=!!a.lip&&g.vel.y>7.5}a.hd=mix(a.hd||0,a.hi&&!a.tk&&a.t>.34&&g.vel.y>-6?1:0,1-Math.exp(-dt*7));T=airPose(o,l,a.hd,a.sty,sw,g.st);prepareSurfLanding(T,a,g.vel.y);surfEscapeAirPose(T,a,g.vel.y);const ph=cl(Math.atan2(g.vel.y,Math.hypot(g.vel.x,g.vel.z)+3)*1.05,-.62,1.08);face1.lerp(v(hv.x*Math.cos(ph),Math.sin(ph),hv.z*Math.cos(ph)).normalize(),1-Math.exp(-dt*6)).normalize();f=face1.clone();up=upv.clone().addScaledVector(face1,-upv.dot(face1)).normalize()}
+      if(a.sty===undefined){a.sty=rnd(AIRS.length)|0;a.hi=!!a.lip&&g.vel.y>7.5}a.hd=mix(a.hd||0,a.hi&&!a.tk&&a.t>.34&&g.vel.y>-6?1:0,1-Math.exp(-dt*7));T=poseVol(g,a,g.vel.y,a.sty,a.hd,dt);surfEscapeAirPose(T,a,g.vel.y);const ph=cl(Math.atan2(g.vel.y,Math.hypot(g.vel.x,g.vel.z)+3)*1.05,-.62,1.08);face1.lerp(v(hv.x*Math.cos(ph),Math.sin(ph),hv.z*Math.cos(ph)).normalize(),1-Math.exp(-dt*6)).normalize();f=face1.clone();up=upv.clone().addScaledVector(face1,-upv.dot(face1)).normalize()}
     if(free&&a.ramp){const c=g.cs;f=v(Math.cos(g.th),c.ty*Math.sin(g.th),c.tz*Math.sin(g.th));up=v(0,-c.tz,c.ty);face1.lerp(f,1-Math.exp(-dt*16)).normalize();upv.lerp(up,1-Math.exp(-dt*12)).normalize();f=face1.clone();up=upv.clone().addScaledVector(face1,-upv.dot(face1)).normalize()}
     g.turnLook=0;lean*=.95}
   else if(g.state==='wipe'){f=v(Math.cos(g.wipeT*5),Math.sin(g.wipeT*4)*.6,Math.sin(g.wipeT*5)).normalize();up=v(Math.sin(g.wipeT*6),Math.cos(g.wipeT*3.5),.4).normalize();T={crouch:.3+.3*sw,twist:sw,lean:sw*.5,fwd:.3,f:v(.5*sw,1.6,.7),b:v(-.5,1.5+.3*sw,-.7)}}
@@ -7395,16 +7647,16 @@ function pose(dt){if(free&&G.bc)return poseB(dt);if(kite||fkOn())return poseK(dt
     // bras ouverts : dès qu'il y a de la vitesse, de la pente ou un appui
     g.wid=mix(g.wid||0,free?cl(ss(12,23,g.v)*.75+(g.kap||0)*.45+Math.abs(lean)*.35):.35,1-Math.exp(-dt*3.5));
     if(g.abs)g.abs=Math.max(0,g.abs-dt*(g.abs>.6?.9:1.35));
-    T=ridePose(g,cr,lean,tb,g.wid,g.upv);
+    T=free?poseGlisse(g,dt,{tete:S.cx||!!S.hk,steer:-I.x,elan:I.y,saut:g.ch||0,lean,cw,vP:vP()}):ridePose(g,cr,lean,tb,g.wid,g.upv);
     if(g.abs>.01)absorbPose(T,ss(0,.8,g.abs)*Math.min(1,g.abs+.35));
-    if(cw>.01)carvePose(T,tl,ss(.12,.75,cw));
+    if(cw>.01)carvePose(T,tl,ss(.12,.75,cw));if(free)virageVarie(g,T,tl,ss(.12,.75,cw));
     if(free){
       if(g.gr||g.en||((I.k||g.pro)&&g.ly>.02)){
         g.turnLook=g.surfImpact=g.turnBalance=0;
         T=g.gr?grindPose(g):g.en?foamPose(g):liePose(g)
       }else{
         surfTurnPose(T,g,-I.x,dt,cw);
-        surfLandingPose(T,g);surfRecoveryPose(T,g)
+        poseRelance(T,g,cw,dt);poseReception(T,g);surfRecoveryPose(T,g)
       }
     }
   }
@@ -7412,7 +7664,8 @@ function pose(dt){if(free&&G.bc)return poseB(dt);if(kite||fkOn())return poseK(dt
   const yb=g.air?g.spin+(free?(g.ry||0)+(g.sw?Math.PI:0):0):(g.ry||0)+(g.sw?Math.PI:0);if(free&&g.air)T=trickPose(T,g);
   if(g.air){mt.makeRotationY(yb);if(T.rx||T.rz){g.tx=mix(g.tx||0,T.rx,1-Math.exp(-dt*9));g.tz=mix(g.tz||0,T.rz,1-Math.exp(-dt*9))}else{const q=Math.exp(-dt*8);g.tx=(g.tx||0)*q;g.tz=(g.tz||0)*q}if(free)mt.multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(g.tx,0,g.tz)));const m2=new THREE.Matrix4().makeRotationX(g.flip);const c=v(0,.55,0);const pre=new THREE.Matrix4().makeTranslation(0,c.y,0).multiply(m2).multiply(mt).multiply(new THREE.Matrix4().makeTranslation(0,-c.y,0));M.multiply(pre)}
   else if(free){g.tx=g.tz=0;if(g.gr){M.multiply(mt.makeRotationZ(g.gr.b*.42)).multiply(new THREE.Matrix4().makeTranslation(0,.10*Math.abs(g.gr.b)+.62*Math.sin(Math.abs((g.rf||0)*.7)),0))}if(yb)M.multiply(mt.makeRotationY(yb));if(Math.abs(g.rf||0)>.004){if(!g.gr)g.rf*=Math.exp(-dt*7);M.multiply(new THREE.Matrix4().makeRotationX(g.rf*.7))}}
-  if(free){g.sqv=(g.sqv||0)+(-190*(g.sq||0)-15*(g.sqv||0))*dt;g.sq=cl((g.sq||0)+g.sqv*dt,-.38,.38);T.sq=g.sq*TU.squash*(1-(T.softBoard||0));if(g.sw){if(!g.air){T.sz=-(T.sz||0);T.kr=T.kl;T.kl=0}T.nz=-1;if(T.look)T.look.z*=-1;T.lean=-(T.lean||0);if(!g.air?.tk&&!T.lie){const f=T.f;T.f=v(T.b.x,T.b.y,-T.b.z);T.b=v(f.x,f.y,-f.z)}}}
+  if(free){g.sqv=(g.sqv||0)+(-190*(g.sq||0)-15*(g.sqv||0))*dt;g.sq=cl((g.sq||0)+g.sqv*dt,-.38,.38);T.sq=g.sq*TU.squash*(1-(T.softBoard||0));if(g.sw&&(g.air||g.gr||g.en||g.time-(g.lt||0)>.13)){ // juste après un demi-tour, la planche va se remettre seule : le corps ne se retourne pas pour rien
+   if(!g.air){T.sz=-(T.sz||0);T.kr=T.kl;T.kl=0}T.nz=-1;if(T.look)T.look.z*=-1;T.lean=-(T.lean||0);if(!g.air?.tk&&!T.lie){const f=T.f;T.f=v(T.b.x,T.b.y,-T.b.z);T.b=v(f.x,f.y,-f.z)}}}
   const P=(free?g.rp:g.p).clone().addScaledVector(up,.045+(g.air?0:(g.lf||0)-.052*(g.low||0)));const mm=new THREE.Matrix4().makeTranslation(P.x,P.y,P.z).multiply(M);S.update(mm,T,dt,g.time);S.blend(dt);S.show(!(g.state==='wipe'&&g.wipeT>1.3));
   U.uSurf.value.copy(P).addScaledVector(up,.7);U.uSurfOn.value=g.state==='wipe'?0:1;const sh=shadeAt(P.x,P.y+.9,P.z);sunL.intensity=mix(sunL.intensity,(.25+4.6*sh*relS(P))*LM.k,1-Math.exp(-dt*6));RIM.value=sunL.intensity*.17+.08;hemi.intensity=mix(1.35,1.5,sh)*LM.hk*(1+FLASH.v*1.2)}
 // Le véliplanchiste : planche, gréement, puis le corps suspendu au wishbone, dos au vent

@@ -6265,8 +6265,8 @@ function initAccueil(X){const{R,scene,U}=X,D=document,st={on:false,g:new THREE.G
  // fondu : l'image affichée est copiée par-dessus, la nouvelle scène prend sa place dessous, et la copie s'efface
  function fondu(ms=900){const c0=R.domElement,c=D.createElement('canvas'),x=c.getContext('2d'),k=Math.min(1,(D.body.classList.contains('simple')?1280:2560)/Math.max(c0.width,c0.height)),V=[...D.querySelectorAll('.fondu')];c.className='fondu';c.width=Math.max(1,c0.width*k|0);c.height=Math.max(1,c0.height*k|0);X.draw();x.drawImage(c0,0,0,c.width,c.height);
   for(const e of V){x.globalAlpha=+getComputedStyle(e).opacity;x.drawImage(e,0,0,c.width,c.height);e.remove()}c0.after(c);c.animate([{opacity:1},{opacity:0}],{duration:ms,easing:'cubic-bezier(.45,0,.4,1)',fill:'forwards'}).onfinish=()=>c.remove()}
- // sans rien toucher, l'heure change toutes les six secondes : jour, couchant, nuit. L'image suivante se prépare pendant l'attente ; on ne bouge pas si une fenêtre est ouverte
- const PAS=6e3,SUIV={day:'dusk',dusk:'night',night:'day'};
+ // sans rien toucher, l'heure change toutes les quinze secondes : jour, couchant, nuit. L'image suivante se prépare pendant l'attente ; on ne bouge pas si une fenêtre est ouverte
+ const PAS=15e3,SUIV={day:'dusk',dusk:'night',night:'day'};
  let voisin=0,prochainCiel=0;
  function relance(){clearTimeout(tic);clearTimeout(prochainCiel);tic=setTimeout(tourne,PAS);const n=suis,id=veut;prochainCiel=setTimeout(()=>{if(n===suis&&st.on&&X.libre()&&!D.hidden)prend(id,SUIV[X.heure()]).then(range,()=>{})},2200)}
  async function tourne(){if(!st.on)return;if(D.hidden||!X.libre()){tic=setTimeout(tourne,1e3);return}const n=suis,id=veut,h=SUIV[X.heure()];let o;try{o=await prend(id,h)}catch(e){if(n===suis)relance();return}
@@ -6300,7 +6300,7 @@ function initAccueil(X){const{R,scene,U}=X,D=document,st={on:false,g:new THREE.G
 </script>
 <script>// Plein écran : ordinateur, Android et iPad ont le vrai. L'iPhone le refuse aux jeux web : on y explique l'ajout à l'écran d'accueil, qui ouvre le jeu sans barre.
 // Le bouton (data-fs, accueil et pause) reste caché si le jeu est déjà sans barre, ou si la page qui l'entoure l'interdit.
-const VERSION=189;{const e=document.getElementById('ver');if(e)e.textContent='v'+VERSION}
+const VERSION=190;{const e=document.getElementById('ver');if(e)e.textContent='v'+VERSION}
 function initEcran(){
   const D=document,R=D.documentElement,box=D.getElementById('fsh'),B=[...D.querySelectorAll('[data-fs]')],go=R.requestFullscreen||R.webkitRequestFullscreen,out=D.exitFullscreen||D.webkitExitFullscreen,st={};
   const on=()=>!!(D.fullscreenElement||D.webkitFullscreenElement),app=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,can=!!go&&!!(D.fullscreenEnabled??D.webkitFullscreenEnabled);
